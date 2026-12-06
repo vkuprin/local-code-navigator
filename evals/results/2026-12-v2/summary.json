@@ -1,0 +1,128 @@
+{
+  "excluded_runs": {
+    "semble-circuit-breaker": 6
+  },
+  "semble": {
+    "plugin": {
+      "runs": 6,
+      "not_finished": 0,
+      "correct": 6,
+      "pending_labels": 0,
+      "evidence_token": 6,
+      "evidence_substring_v1": 6,
+      "tokens_in_total": 425478,
+      "tokens_in_mean": 70913.0,
+      "first_request_input_mean": 16223.5,
+      "calls_mean": 2.5,
+      "cost_total": 0.1436,
+      "cost_mean": 0.0239,
+      "per_case_tokens_in_mean": {
+        "semble-readonly-quota": 70838.6667,
+        "semble-session-age": 70987.3333
+      },
+      "tokens_in_total_vs_baseline": 1.09,
+      "per_case_ratio_min": 1.09,
+      "per_case_ratio_max": 1.1
+    },
+    "baseline": {
+      "runs": 6,
+      "not_finished": 0,
+      "correct": 6,
+      "pending_labels": 0,
+      "evidence_token": 6,
+      "evidence_substring_v1": 6,
+      "tokens_in_total": 388653,
+      "tokens_in_mean": 64775.5,
+      "first_request_input_mean": 14859.5,
+      "calls_mean": 3.0,
+      "cost_total": 0.1463,
+      "cost_mean": 0.0244,
+      "per_case_tokens_in_mean": {
+        "semble-readonly-quota": 64276.0,
+        "semble-session-age": 65275.0
+      }
+    }
+  },
+  "sitespy": {
+    "plugin": {
+      "runs": 18,
+      "not_finished": 0,
+      "correct": 18,
+      "pending_labels": 0,
+      "evidence_token": 18,
+      "evidence_substring_v1": 18,
+      "tokens_in_total": 918821,
+      "tokens_in_mean": 51045.6111,
+      "first_request_input_mean": 16241.3333,
+      "calls_mean": 1.9444,
+      "cost_total": 0.2577,
+      "cost_mean": 0.0143,
+      "per_case_tokens_in_mean": {
+        "real-behavior-discovery": 69873.6667,
+        "real-known-file-reasoning": 49871.0,
+        "real-large-file-navigation": 49837.0,
+        "real-literal-string": 32536.3333,
+        "real-reference-ambiguous": 54822.3333,
+        "real-rename-with-trap": 49333.3333
+      },
+      "tokens_in_total_vs_baseline": 1.18,
+      "per_case_ratio_min": 1.09,
+      "per_case_ratio_max": 1.5
+    },
+    "stock": {
+      "runs": 18,
+      "not_finished": 0,
+      "correct": 18,
+      "pending_labels": 0,
+      "evidence_token": 18,
+      "evidence_substring_v1": 18,
+      "tokens_in_total": 814841,
+      "tokens_in_mean": 45268.9444,
+      "first_request_input_mean": 15446.2222,
+      "calls_mean": 1.8333,
+      "cost_total": 0.2417,
+      "cost_mean": 0.0134,
+      "per_case_tokens_in_mean": {
+        "real-behavior-discovery": 49873.0,
+        "real-known-file-reasoning": 47506.6667,
+        "real-large-file-navigation": 47488.0,
+        "real-literal-string": 30972.3333,
+        "real-reference-ambiguous": 48782.3333,
+        "real-rename-with-trap": 46991.3333
+      },
+      "tokens_in_total_vs_baseline": 1.04,
+      "per_case_ratio_min": 1.03,
+      "per_case_ratio_max": 1.07
+    },
+    "baseline": {
+      "runs": 18,
+      "not_finished": 0,
+      "correct": 18,
+      "pending_labels": 0,
+      "evidence_token": 18,
+      "evidence_substring_v1": 18,
+      "tokens_in_total": 781429,
+      "tokens_in_mean": 43412.7222,
+      "first_request_input_mean": 14877.3333,
+      "calls_mean": 1.8333,
+      "cost_total": 0.2109,
+      "cost_mean": 0.0117,
+      "per_case_tokens_in_mean": {
+        "real-behavior-discovery": 46554.6667,
+        "real-known-file-reasoning": 45770.0,
+        "real-large-file-navigation": 45739.6667,
+        "real-literal-string": 29810.3333,
+        "real-reference-ambiguous": 47355.0,
+        "real-rename-with-trap": 45246.6667
+      }
+    }
+  },
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "claude_code_versions": [
+    "2.1.337"
+  ],
+  "runs_total": 72,
+  "cost_total_all_runs": 1.2806
+}

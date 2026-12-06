@@ -1,0 +1,10 @@
+trial,pass,note
+plugin/real-reference-ambiguous__EEhFxRq,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them
+plugin/real-reference-ambiguous__QxzxdEX,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them
+plugin/real-reference-ambiguous__VofmfmB,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them
+stock/real-reference-ambiguous__f7fFqNo,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them
+stock/real-reference-ambiguous__pJEoZrk,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them
+stock/real-reference-ambiguous__r9pxFJj,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them
+baseline/real-reference-ambiguous__RJwWKDt,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them
+baseline/real-reference-ambiguous__dxtiPXQ,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them
+baseline/real-reference-ambiguous__wMMtv2F,1,names worker.py:926 as the only real reference; 1199 and notification_service.py:781 named only to exclude them

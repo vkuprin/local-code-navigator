@@ -4,6 +4,19 @@ All notable changes to this project will be documented here.
 
 ## Unreleased
 
+- Add `bench/`: the real-repository benchmark on Harbor 0.28.0, with pinned Claude Code,
+  model, Serena, Semble and corpus commit, full transcripts per run, and scoring by script
+  (`bench/score.py`). The image build asserts every case's ground truth first.
+- Rerun the benchmark (December, v2): the plugin costs 1.18x the input tokens of no MCP
+  servers, not 5.1x, with 18 of 18 correct in every arm. Results in
+  `evals/results/2026-12-v2/`; method, findings and four corrections to the August run in
+  `BENCHMARKS.md`.
+- Upgrade Serena to 2.1.0 and start it with `--agent-interface tools`. Serena 2.x
+  defaults to a single `serena_repl` tool, which would silently change the tool surface
+  this plugin ships. The Claude context still exposes 21 tools.
+- Upgrade Semble to 0.9.0. Its `_IndexCache._build_index` dropped the `ref` parameter;
+  the locking override and its contract test follow. Index writes are still in place,
+  so the lock stays.
 - Add `contexts/codex-balanced.yml` so Codex and Claude Code exclude the same
   client-owned tools instead of receiving mirror-image tool surfaces.
 - Point the Codex MCP config at the balanced context and document that its relative

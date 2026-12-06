@@ -11,8 +11,15 @@
 #
 # `stock` is not a useful arm here: it also carries Semble, so it cannot isolate it.
 
+# AMBIGUOUS CASE -- excluded from v2 conclusions after the run (2026-12-06).
+#
+# claim_watch_quality_intervention (store/sqlite_db.py:479) also fits the question: it
+# caps automated healing at 3 attempts in 30 days and parks the watch behind a cool-down.
+# Two v2 plugin runs named it and were scored wrong by a rubric that accepts only one
+# answer. Same flaw as semble-price-collapse below. Still generated and run, so the
+# benchmark reruns exactly what was run; bench/score.py leaves it out of the summary.
 - id: semble-circuit-breaker
-  tags: [discovery]
+  tags: [discovery, ambiguous]
   # Ground truth: store/sqlite_db.py:418 watch_quality_circuit_open -- suppresses AI
   # remediation for an hour once five same-error events land inside ten minutes.
   # The implementation says "circuit", a well-known pattern name, so a lucky guess is

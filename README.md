@@ -18,6 +18,27 @@ anything.
 
 ## What this measured, including the part that failed
 
+### December rerun
+
+Rerun on 2026-12-06 on [Harbor](https://github.com/harbor-framework/harbor) with Claude
+Code 2.1.337, `claude-sonnet-5-5`, Serena 2.1.0 and Semble 0.9.0, same questions, same
+codebase pinned at a commit, 72 runs:
+
+| arm | correct | input tokens per run | vs no MCP |
+|---|---:|---:|---:|
+| this plugin | 18 of 18 | 51,046 | 1.18x |
+| Serena's stock context | 18 of 18 | 45,269 | 1.04x |
+| no MCP servers | 18 of 18 | 43,413 | |
+
+The August 5.1x is gone, and not because the plugin improved. Claude Code now loads MCP
+tool schemas only when a tool is about to be used, and a normal Claude Code session starts
+from a much larger system prompt than the `--bare` runs in August. The agent also barely
+used the plugin: MCP tools in 4 of 18 runs, Serena in 2 of 72. Semantic search, the one
+thing that held up in August, tied the baseline. Details, traces of what the agent did, and
+the corrections to the August method: [BENCHMARKS.md](BENCHMARKS.md).
+
+### August run
+
 Bundling two MCP servers is convenience, not a reason to exist — you can add both by
 hand in two commands. The claim worth testing was that Serena's own guidance is too
 aggressive and a milder routing rule does better. On a nine-file synthetic fixture with
@@ -64,9 +85,11 @@ text tools genuinely struggle to match. On the real repository the same case nar
 On a strong model, against a real codebase, this plugin currently costs more context,
 more money, and is not more correct. Install it if you specifically want semantic
 discovery or symbolic refactoring and are willing to pay for the context; do not install
-it expecting fewer steps or better answers. The measurements above are reproducible —
-[`tests/routing_eval.py`](tests/routing_eval.py), raw per-run data in
-[`evals/results/`](evals/results/), caveats in [BENCHMARKS.md](BENCHMARKS.md).
+it expecting fewer steps or better answers. The harness and cases are public —
+[`tests/routing_eval.py`](tests/routing_eval.py) for August, [`bench/`](bench/) for
+December, raw per-run data in [`evals/results/`](evals/results/), caveats in
+[BENCHMARKS.md](BENCHMARKS.md). The real-repository corpus is private, so those numbers
+rerun only with access to it.
 
 Installing contributes both MCP servers and the matching guidance; removing takes both
 away, so the skill never advertises tools you do not have.
@@ -244,11 +267,11 @@ combinations are actually tested, and which are merely expected to work.
 
 | Server | Pinned package | Reports itself as |
 |---|---|---|
-| Serena | `serena-agent==1.7.0` | `1.28.1` |
-| Semble | `semble[mcp]==0.5.5` | `1.29.0` |
+| Serena | `serena-agent==2.1.0` | `1.28.1` |
+| Semble | `semble[mcp]==0.9.0` | `0.9.0` |
 
 The Semble pin is load-bearing rather than cautious: the launcher overrides a private
-Semble API that was renamed between 0.5.2 and 0.5.5, and the rename is invisible until
+Semble API that has changed shape twice (0.5.2 to 0.5.5, and 0.9.0), and a change is invisible until
 the first search. `tests/semble_api_contract.py` asserts that contract on every CI run.
 
 ### Where data is written
@@ -277,8 +300,9 @@ Each agent session starts its own Serena process and language server. One histor
 For a Serena-only shared alternative, start one HTTP server manually and register its URL in each client:
 
 ```bash
-uvx --python 3.12 --from serena-agent==1.7.0 \
+uvx --python 3.12 --from serena-agent==2.1.0 \
   serena start-mcp-server \
+  --agent-interface tools \
   --transport streamable-http \
   --port 9121 \
   --project "$(pwd)" \

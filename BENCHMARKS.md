@@ -1,5 +1,133 @@
 # Navigation benchmarks
 
+## December rerun (v2): the 5.1x did not survive either
+
+Rerun on 2026-12-06 with current versions and a standard runner. Same plugin, same
+questions, same codebase. This is my own plugin, measured by me.
+
+| | |
+|---|---|
+| Runner | [Harbor](https://github.com/harbor-framework/harbor) 0.28.0, one Docker container per run |
+| Agent | Claude Code 2.1.337, model `claude-sonnet-5-5` (full ID, not an alias) |
+| Servers | Serena 2.1.0 with `--agent-interface tools`, Semble 0.9.0 |
+| Corpus | the same production codebase, pinned at commit `668744234`, 331 Python files. Private: the harness, cases and scored results are public, the code is not |
+| Runs | 9 cases, 3 runs per case per arm, 72 runs, 0 errors |
+| Cost | 1.28 USD as estimated by Claude Code at list prices; it ran on a subscription |
+
+### Headline
+
+| arm | correct | input tokens per run | vs baseline | first request | tool calls | cost per run |
+|---|---:|---:|---:|---:|---:|---:|
+| plugin | 18 of 18 | 51,046 | 1.18x | 16,241 | 1.9 | $0.0143 |
+| stock | 18 of 18 | 45,269 | 1.04x | 15,446 | 1.8 | $0.0134 |
+| baseline | 18 of 18 | 43,413 | | 14,877 | 1.8 | $0.0117 |
+
+"Input tokens" is input plus cache-read plus cache-creation tokens, summed over every model
+request in a run: the same formula as August, now named for what it is. "vs baseline" is
+the ratio of totals over the 18 runs. Per case, plugin against baseline ranged from 1.09x
+to 1.50x; stock from 1.03x to 1.07x.
+
+In August the same plugin cost 5.1x. The plugin did not get cheaper. Two other things changed.
+
+### Why the gap closed
+
+The cleanest comparison is the literal-string question. Every arm answers it with one shell
+command and never touches an MCP tool, so the whole difference is fixed cost.
+
+| literal-string case, mean input tokens | August (v1) | December (v2) |
+|---|---:|---:|
+| plugin | 28,475 | 32,536 |
+| baseline | 4,098 | 29,810 |
+| ratio | 6.9x | 1.09x |
+
+1. **MCP tool schemas are now loaded on demand.** In December the agent calls ToolSearch to
+   load a tool's schema just before its first MCP call. The plugin's fixed cost is 1,364
+   tokens on the first request (16,241 against 14,877), stock's is 569. In August no run
+   called ToolSearch, and the plugin paid about 24,000 extra tokens on a question where it
+   used no MCP tool.
+2. **The baseline got heavier.** August ran `claude -p --bare`, which uses a minimal system
+   prompt. December runs Claude Code as installed: the first request alone is 14,877 tokens.
+   Baseline runs went from 11,827 to 43,413 input tokens on average.
+
+I cannot separate these two: August's `--bare` may itself have turned deferred loading off.
+The claim is only that, with Claude Code 2.1.337 run normally, the plugin's fixed overhead is
+about 1,400 tokens per request.
+
+### What the agent actually did
+
+- It rarely used the plugin. MCP tools were called in 4 of 18 plugin runs and 1 of 18 stock
+  runs. Serena was called in 2 of 72 runs.
+- Serena's stock context tells the agent it is CRITICAL to load Serena's tools right away.
+  It is in the system prompt (the 569 tokens) and was ignored in 18 of 18 stock runs.
+- Rename: 9 of 9 runs, in every arm, used one `sed -i` with word boundaries, which avoids the
+  same-prefix trap. `rename_symbol` was never called.
+- Large file: 9 of 9 runs found the function with grep and read 40 lines around it. None
+  read the 1276-line file whole, so symbolic navigation had nothing left to save.
+- Serena 2.1.0 still reports 0-based lines: the call on line 926 comes back as `925`. Both
+  runs that used it corrected this; one answer says so explicitly. The August error did not recur.
+
+### Semantic search no longer held up
+
+Two valid cases, 3 runs each: plugin 6 of 6, baseline 6 of 6, plugin 1.09x the input tokens. The plugin called Semble in 3 of 6 runs. On
+`semble-readonly-quota`, the case that carried the August result, the baseline found
+`_dynamic_daily_limit` 3 of 3 with plain grep; in August it managed 1 of 3.
+
+A third case, `semble-circuit-breaker`, was excluded after the run: a second function,
+`claim_watch_quality_intervention`, also fits the question and the rubric accepted only one
+answer. Its traces still show something. Both plugin runs that failed it started with a
+Semble search whose query already said "circuit breaker". Semble ranked
+`watch_reliability.py` first, and both answered from that neighbourhood; one stopped after
+reading a single function. All 4 passing runs, in both arms, grepped for "circuit" instead. In August a confident wrong answer was what
+semantic search prevented. Here it caused it, twice, on one case.
+
+### Excluded and changed
+
+- `semble-price-collapse`: excluded before the run, as in August.
+- `semble-circuit-breaker`: excluded after the run, reason above. Its 6 runs stay in
+  `runs.jsonl` with `"excluded": true`.
+- One stock run (`real-reference-ambiguous__pJEoZrk`) started before Serena finished
+  connecting: its status at session start was `pending`. Kept: Claude Code does not wait
+  for MCP servers in normal use either, and stock called Serena in none of its other 17 runs.
+- No LLM judge. The 9 reference-case answers were labeled by hand (`labels.csv`): all 9 name
+  line 926 and name the decoys only to exclude them.
+
+Raw scored results: [`evals/results/2026-12-v2/`](evals/results/2026-12-v2/). Tool outputs
+are not published, because they quote the private corpus.
+
+### Reproducing v2
+
+You need the corpus, which is private, so this reproduces only with access to it or with
+the cases rewritten for another codebase. The rest is in this repository.
+
+```bash
+bench/build_image.sh <site-spy checkout> 668744234   # asserts every case's ground truth first
+uv run --script bench/make_tasks.py                  # tasks and one job per arm, from evals/*.yaml
+for arm in plugin stock baseline; do
+  HARBOR_TELEMETRY=0 harbor run -c bench/jobs/$arm.yaml --env-file <file with CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY>
+done
+uv run --script bench/score.py                       # writes evals/results/2026-12-v2/
+```
+
+---
+
+# August run (v1)
+
+Everything below was measured in August 2026 with `tests/routing_eval.py`. It is kept
+unedited, with three corrections found when it was reviewed in December:
+
+- The "built-in" baseline did not use Read, Grep and Glob. `--allowed-tools` only
+  auto-approves tools, and `--bare` runs a simple mode: Grep and Glob were never called, and
+  every arm searched with shell commands plus Read.
+- "Context" was the sum of input, cache-read and cache-creation tokens over every request in
+  a run, totalled over 18 runs. It is total input processed, not context window size.
+- The corpus was a working tree with uncommitted changes, closest to commit `668744234`. The
+  model was the alias `sonnet`; its full ID was not recorded.
+- The semantic-search section says nothing in `_dynamic_daily_limit` contains the words of the
+  `semble-readonly-quota` question. Its docstring does: "reading data", "daily", "quota",
+  "mutating requests", in August as in December. So that case did not isolate semantic search
+  the way the section claims.
+
+
 ## Semantic search: the one thing that held up
 
 Serena was removed on measurement. Semble was tested separately, because the earlier
