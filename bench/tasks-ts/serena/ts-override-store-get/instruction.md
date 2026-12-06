@@ -1,0 +1,1 @@
+In Outline's web client, the generic base class `Store` (app/stores/base/Store.ts) has a method `get(id)`. If the signature of `Store.get` changes, which methods that override it in its subclasses (direct or indirect) must change, outside tests? End your answer with one line: `ANSWER: ` followed by every method as `<file path>::<Class.method>`, comma-separated.

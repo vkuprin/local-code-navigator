@@ -40,16 +40,19 @@ def main() -> int:
     parser.add_argument("--env-file", required=True)
     parser.add_argument("--out", type=Path, default=ROOT / "evals" / "results" / "2026-12-nav" / "closed-book.jsonl")
     parser.add_argument("--case", action="append", help="only these case ids; results are appended")
+    parser.add_argument("--cases", type=Path, default=CASES)
+    parser.add_argument("--image", default=IMAGE)
+    parser.add_argument("--codebase", default="Saleor")
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     rows = []
-    for case in yaml.safe_load(CASES.read_text()):
+    for case in yaml.safe_load(args.cases.read_text()):
         if args.case and case["id"] not in args.case:
             continue
-        prompt = ("Answer from what you already know about the Saleor codebase. You have no tools. "
+        prompt = (f"Answer from what you already know about the {args.codebase} codebase. You have no tools. "
                   + case["prompt"])
         proc = subprocess.run(
-            ["docker", "run", "--rm", "--env-file", args.env_file, IMAGE,
+            ["docker", "run", "--rm", "--env-file", args.env_file, args.image,
              "claude", "-p", prompt, "--model", MODEL, "--tools", "", "--output-format", "json"],
             capture_output=True, text=True, timeout=300)
         try:

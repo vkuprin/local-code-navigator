@@ -19,6 +19,7 @@ echo "corpus: $(find "$ctx/corpus" -name '*.py' | wc -l | tr -d ' ') Python file
 
 cp -R "$root/plugins/local-code-navigator" "$ctx/plugin"
 cp "$root/bench/Dockerfile" "$root/bench/warm.py" "$root/bench/warm_index.py" "$ctx/"
+cp -R "$root/bench/contexts" "$ctx/contexts"
 docker build -t "lcn-nav-base:$short" "$ctx"
 docker build -t "lcn-nav:$short" --build-arg BASE="lcn-nav-base:$short" -f "$root/bench/Dockerfile.nav" "$ctx"
 docker build -t "lcn-nav:$short-serena" --build-arg BASE="lcn-nav:$short" -f "$root/bench/Dockerfile.nav-serena" "$ctx"

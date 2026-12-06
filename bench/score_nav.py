@@ -32,8 +32,9 @@ from score import contains_token, parse_stream, task_name  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases-saleor.yaml"
-SETUPS = ("none", "serena-forced", "semble-forced", "both-forced", "both-hook",
-          "both-rule", "both", "serena", "semble")
+SETUPS = ("none", "serena-forced", "serena-full-forced", "semble-forced", "both-forced", "both-hook",
+          "both-rule", "both", "serena", "semble",
+          "both-rule-eager", "both-eager", "serena-eager", "semble-eager")
 ROUTE_NEUTRAL = {"ToolSearch", "Skill", "TodoWrite"}
 
 
@@ -68,7 +69,7 @@ def near(line: str, token: str) -> bool:
     Separates finding the right call site from reporting its exact line. Serena reports
     0-based lines; an agent that copies them names the right site one line early.
     """
-    m = re.fullmatch(r"(.+\.py):(\d+)", token)
+    m = re.fullmatch(r"(.+\.(?:py|ts|tsx)):(\d+)", token)
     if not m:
         return contains_token(line, token)
     path, n = m.group(1), int(m.group(2))
@@ -152,8 +153,9 @@ def main() -> int:
     parser.add_argument("--runs", type=Path, default=ROOT / "bench" / "runs")
     parser.add_argument("--out", type=Path, default=ROOT / "evals" / "results" / "2026-12-nav")
     parser.add_argument("--prefix", default="lcn-nav-")
+    parser.add_argument("--cases", type=Path, default=CASES)
     args = parser.parse_args()
-    cases = {c["id"]: c for c in yaml.safe_load(CASES.read_text())}
+    cases = {c["id"]: c for c in yaml.safe_load(args.cases.read_text())}
     rows = []
     for setup in SETUPS:
         # `-extra`: the 5 discovery replacements, run after the main batch with the same config.

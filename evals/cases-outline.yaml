@@ -1,0 +1,734 @@
+# TypeScript navigation benchmark cases over Outline at commit
+# 410f9d2ce2b192a2d84970ffff596357eb70f064. Written 2026-12-06, before the runs.
+#
+# Built so a careful grep is likely to get the set wrong: same-named methods, renamed
+# imports and re-exports, indirect subclasses, overrides. Ground truth from the TypeScript
+# compiler 5.9.3 (bench/tsrefs/), checked by reading and grep; see ground_truth per case.
+# Each answer must end with an `ANSWER:` line; bench/score_nav.py scores it (rubric v2).
+
+- id: ts-discovery-collab-presence-registry
+  type: discovery
+  tags:
+  - discovery
+  prompt: 'Outline''s real-time co-editing server keeps, in Redis, a per-document registry of the server
+    processes that currently host connected editors, so deferred jobs can tell whether someone is still
+    editing. Each entry in that registry carries its own expiry time. One method writes the current process
+    into the registry: for every given document ID it inserts this process''s random identifier with an
+    expiry about 90 seconds ahead, deletes entries whose expiry has already passed, resets the key''s
+    time-to-live, sends all of it in one round trip, and on failure only logs a warning. It runs when
+    a connection arrives and again on a 30-second timer. Look outside tests. Name the function. End your
+    answer with one line: `ANSWER: <file path>::<name>`. Write a method as `Class.method`.'
+  expect_all:
+  - server/collaboration/SessionExtension.ts
+  - SessionExtension.add
+  expect_none:
+  - onDisconnect
+  - handleRefreshInterval
+  - collaborationSessionExists
+  - zaddWithSequence
+  ground_truth: 'Target: server/collaboration/SessionExtension.ts:115 SessionExtension.add(documentIds),
+    private, no JSDoc.
+
+    Line 120 computes expiresAt = Date.now() + SessionExtension.ttl (ttl = 90 * Second.ms, line 76).
+
+    Line 121 opens RedisAdapter.collaborationClient.pipeline(). For each id, line 124 builds the key with
+
+    collaborationSessionKey, line 125 runs zadd(key, expiresAt, this.instanceId) (instanceId = randomUUID(),
+
+    line 82), line 126 runs zremrangebyscore(key, "-inf", Date.now()) and line 127 runs pexpire(key, ttl).
+
+    Line 131 runs pipeline.exec(), and the catch at lines 132-136 only calls Logger.warn.
+
+    Callers (lcn-tsrefs refs server/collaboration/SessionExtension.ts SessionExtension.add):
+
+    SessionExtension.ts:35 in connected(), and SessionExtension.ts:89 in handleRefreshInterval, which
+
+    setInterval runs every refreshInterval = 30 * Second.ms (line 79).
+
+    Why unique: the only other zadd in server/ is RedisAdapter.zaddWithSequence (server/storage/redis.ts:172),
+
+    which PersistenceExtension uses for per-user edit sequences without an expiry score or pruning. No
+    other
+
+    code writes collaborationSessionKey.
+
+    Plausible but wrong:
+
+    - SessionExtension.onDisconnect (line 46): removes this process from the set with zrem.
+
+    - SessionExtension.handleRefreshInterval (line 88): the timer callback that only calls add.
+
+    - collaborationSessionExists (server/collaboration/sessions.ts:24): reads the set with zcount.
+
+    - RedisAdapter.zaddWithSequence (server/storage/redis.ts:172): another sorted-set writer.
+
+    Overlap check (scripted, words of 4+ letters, generic words removed): name tokens {add} plus class
+
+    tokens {session, extension}: no overlap, exact or 5-char stem. Leading comment: none. The class JSDoc
+
+    (info only) shares "document". Body overlap: document, redis (2/50).
+
+    '
+  max_tool_calls: 30
+- id: ts-discovery-link-only-list-paste
+  type: discovery
+  tags:
+  - discovery
+  prompt: 'In Outline''s web editor, when plain text or Markdown from the clipboard is inserted and it
+    parses into a single bulleted or numbered block, one private method takes over. It walks the block
+    and checks whether every entry is just a paragraph holding a bare web address. If so, it inserts the
+    block, tags the inserted range with a temporary decoration keyed by the first address, and opens a
+    chooser that offers to turn the addresses into mentions or embeds; otherwise it inserts the block
+    as ordinary content. Look outside tests. Name the function. End your answer with one line: `ANSWER:
+    <file path>::<name>`. Write a method as `Class.method`.'
+  expect_all:
+  - app/editor/extensions/PasteHandler.tsx
+  - PasteHandler.handleList
+  expect_none:
+  - insertMentionList
+  - insertEmbedList
+  - transformListToMentions
+  - transformListToEmbeds
+  ground_truth: "Target: app/editor/extensions/PasteHandler.tsx:535 PasteHandler.handleList(listNode),\
+    \ private, no JSDoc.\nLines 541-559: listNode.descendants(...) descends through list and list_item\
+    \ nodes, collects paragraph\ntext where isUrl(node.textContent), and sets allLinks = false on anything\
+    \ else. Lines 561-569: if every\nentry is a link, it calls replaceSelectionWith(listNode) and setMeta(this.key,\
+    \ { add: { from, to,\nid: links[0] } }), which is the placeholder decoration. Lines 578-579: this.showPasteMenu(links),\
+    \ whose\nmenu offers mention_list and embed_list (handleSelect, lines 613-643). Line 573 is the else\
+    \ branch,\na plain replaceSelectionWith(listNode, this.shiftKey).\nCaller (lcn-tsrefs refs app/editor/extensions/PasteHandler.tsx\
+    \ PasteHandler.handleList): only\nPasteHandler.tsx:313, in the text/Markdown paste branch, when sliceSingleNode(slice)\
+    \ is a list.\nWhy unique: allLinks / isUrl(node.textContent) appear only in this method in app/ and\
+    \ shared/.\nPlausible but wrong:\n- PasteHandler.insertMentionList (line 453) and PasteHandler.insertEmbedList\
+    \ (line 472): run after the\n  user picks a menu item. They only remove the placeholder.\n- transformListToMentions\
+    \ (shared/editor/lib/mention.ts:25) and transformListToEmbeds\n  (shared/editor/lib/embeds.ts:19):\
+    \ convert a list that has already been accepted.\n- PasteHandler.showPasteMenu (line 398): only opens\
+    \ the menu.\nOverlap check (scripted, words of 4+ letters, generic words removed): name tokens {handle,\
+    \ list} plus\nclass tokens {paste, handler}: no overlap, exact or 5-char stem. Leading comment: none.\
+    \ Body overlap:\ncontent, editor, mentions, paragraph, private, text (6/40).\n"
+  max_tool_calls: 30
+# Dropped before the runs: answered correctly from memory in the closed-book filter.
+- id: ts-discovery-page-before-save-hook
+  type: discovery
+  tags:
+  - discovery
+  - memorized
+  prompt: 'In Outline''s server, one hook on the Sequelize model for pages runs before every save of an
+    existing row, and is also invoked when a new row is inserted. It defaults an absent heading to an
+    empty string, appends the former heading to a de-duplicated history whenever the heading text differs
+    from the stored one, fills in an empty structured JSON body by converting the row''s other stored
+    representations, makes sure the person who last edited the row is in its list of contributors, and
+    bumps the counter of saved versions by one. Look outside tests. Name the function. End your answer
+    with one line: `ANSWER: <file path>::<name>`. Write a method as `Class.method`.'
+  expect_all:
+  - server/models/Document.ts
+  - Document.processUpdate
+  expect_none:
+  - setDocumentVersion
+  - documentCollaborativeUpdater
+  - documentUpdater
+  ground_truth: "Target: server/models/Document.ts:603 Document.processUpdate(model), a static method\
+    \ with the decorator\n@BeforeUpdate at line 602 and no JSDoc. Line 605: model.title = model.title\
+    \ || \"\". Lines 607-614: if\nmodel.previous(\"title\") differs, model.previousTitles = uniq(previousTitles.concat(previousTitle)).\n\
+    Lines 622-624: if !model.content, model.content = await DocumentHelper.toJSON(model), which converts\
+    \ from\nthe Y.js state or the Markdown text (server/models/helpers/DocumentHelper.tsx:231-238). Lines\
+    \ 627-629:\ncollaboratorIds = uniq(collaboratorIds.concat(lastModifiedById)). Line 632: revisionCount\
+    \ += 1.\nIt is also called on create: lcn-tsrefs refs server/models/Document.ts Document.processUpdate\
+    \ shows the\nonly caller at Document.ts:599, inside setDocumentVersion, the @BeforeCreate hook at\
+    \ line 594.\nWhy unique: previousTitles is written only at Document.ts:609-613 in the whole server/plugins/shared\
+    \ tree.\nPlausible but wrong:\n- Document.setDocumentVersion (server/models/Document.ts:594): the\
+    \ create hook. It sets the version\n  and delegates to processUpdate.\n- documentCollaborativeUpdater\
+    \ (server/commands/documentCollaborativeUpdater.ts:54): merges collaborator IDs\n  and adds revisionCount\
+    \ + 1 by hand because it saves with hooks: false. It does not touch titles.\n- documentUpdater (server/commands/documentUpdater.ts:53):\
+    \ the API-level command that edits title and text\n  and then saves, so this hook runs.\nOverlap check\
+    \ (scripted, words of 4+ letters, generic words removed): name tokens {process, update}\nplus class\
+    \ token {document}: no overlap, exact or 5-char stem. Leading comment: none (only a decorator).\n\
+    Body overlap: json, last, model (3/41). The question also avoids the words in the body comments\n\
+    (title, collaborator, backfill, increment, revision).\n"
+  max_tool_calls: 30
+- id: ts-references-documentsstore-move
+  type: references
+  tags:
+  - references
+  prompt: 'In this Outline codebase (TypeScript), find every call site of the `move` method of `DocumentsStore`,
+    declared in `app/stores/DocumentsStore.ts` as `move = async ({ documentId, collectionId, parentDocumentId,
+    index }) => ...`. Count only calls that resolve to this exact store method; calls to any other function
+    or method named `move` do not count. Report call sites outside tests (a test file has `/test/`, `__tests__`
+    or `__mocks__` in its path, or `.test.` or `.spec.` in its file name). Do not list the definition
+    or import lines; for each call give the line on which the name `move` appears. End your answer with
+    one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - app/models/Document.ts:687
+  - app/components/ConfirmMoveDialog.tsx:37
+  - app/components/Sidebar/hooks/useDragAndDrop.tsx:283
+  - app/components/Sidebar/hooks/useDragAndDrop.tsx:382
+  - app/components/Sidebar/hooks/useDragAndDrop.tsx:527
+  expect_none:
+  - app/scenes/DocumentPublish.tsx:49
+  - app/components/Sidebar/components/Collections.tsx:48
+  - app/components/Sidebar/components/DraggableCollectionLink.tsx:64
+  - shared/utils/rfc6902/patch.ts:242
+  ground_truth: "Command:\n  docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs app/stores/DocumentsStore.ts\
+    \ DocumentsStore.move\nOutput (no test refs), definition dropped:\n  app/models/Document.ts:687 ref\
+    \ }) => this.store.move({ documentId: this.id, ...options });\n  app/components/ConfirmMoveDialog.tsx:37\
+    \ ref await documents.move({\n  app/components/Sidebar/hooks/useDragAndDrop.tsx:283 ref await documents.move({\n\
+    \  app/components/Sidebar/hooks/useDragAndDrop.tsx:382 ref await documents.move({\n  app/components/Sidebar/hooks/useDragAndDrop.tsx:527\
+    \ ref await documents.move(params);\nDefinition: app/stores/DocumentsStore.ts:569. One reference group.\
+    \ Document.ts:687 is inside\nthe model method Document#move (line 684), where `this.store` is the\
+    \ DocumentsStore. The\n`documents` in the other files comes from useStores(). Each line read with\
+    \ sed -n. Every\nnon-test grep hit for `.move(` was checked; no call to DocumentsStore.move goes through\
+    \ an\nuntyped receiver.\nSame-name definitions (7, 6 besides the target):\n  app/models/Document.ts:684\
+    \ Document#move, app/stores/CollectionsStore.ts:123 CollectionsStore#move,\n  shared/utils/rfc6902/patch.ts:140\
+    \ function move, and local consts in\n  app/components/DragAndDrop/hooks.ts:127, app/components/DocumentExplorer/DocumentMove.tsx:111,\n\
+    \  app/components/DocumentExplorer/TemplateMove.tsx:36.\nDecoys:\n  app/scenes/DocumentPublish.tsx:49:\
+    \ `document.move(...)` -> Document#move (lcn-tsrefs refs\n  app/models/Document.ts Document.move);\
+    \ it reaches the store only indirectly.\n  Collections.tsx:48 and DraggableCollectionLink.tsx:64:\
+    \ collections.move -> CollectionsStore#move\n  (in its refs output).\n  shared/utils/rfc6902/patch.ts:242:\
+    \ `move(object, operation)` -> the module function at line 140.\nTrap: grep `documents.move(` finds\
+    \ 4 of 5 and misses `this.store.move` in the model.\n`document.move(` (singular) is one letter away\
+    \ and is a different method.\n"
+  max_tool_calls: 30
+- id: ts-references-lrucache-get
+  type: references
+  tags:
+  - references
+  prompt: 'In this Outline codebase (TypeScript), find every call site of the instance method `LRUCache.get`
+    declared as `public get(key: string): T | undefined` in `shared/utils/LRUCache.ts`. Count only calls
+    that resolve to this exact method; calls to any other function or method named `get` do not count.
+    Report call sites outside tests (a test file has `/test/`, `__tests__` or `__mocks__` in its path,
+    or `.test.` or `.spec.` in its file name). Do not list the definition or import lines; for each call
+    give the line on which the name `get` appears. End your answer with one line: `ANSWER: ` followed
+    by every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - shared/editor/nodes/ToggleBlock.ts:627
+  - shared/editor/nodes/ToggleBlock.ts:707
+  - shared/editor/extensions/Mermaid.ts:236
+  - app/components/CommandBar/useSearchIndex.ts:30
+  expect_none:
+  - server/queues/processors/ImportsProcessor.ts:1149
+  - server/queues/processors/ImportsProcessor.ts:1166
+  - shared/utils/LRUCache.ts:182
+  - app/editor/extensions/Multiplayer.ts:104
+  ground_truth: "Command:\n  docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs shared/utils/LRUCache.ts\
+    \ LRUCache.get\nOutput, test files removed (22 test refs, all in shared/utils/LRUCache.test.ts), definition\
+    \ dropped:\n  shared/editor/nodes/ToggleBlock.ts:627 ref const stored = foldStateCache.get(id);\n\
+    \  shared/editor/nodes/ToggleBlock.ts:707 ref const stored = foldStateCache.get(id);\n  shared/editor/extensions/Mermaid.ts:236\
+    \ ref const cached = cache.get(cacheKey);\n  app/components/CommandBar/useSearchIndex.ts:30 ref const\
+    \ cached = contentCache.get(doc.id);\nDefinition: shared/utils/LRUCache.ts:36. One reference group.\
+    \ The only LRUCache\ninstances outside tests are module constants: ToggleBlock.ts:86 foldStateCache,\n\
+    Mermaid.ts:58 cache, useSearchIndex.ts:17 contentCache (grep `new LRUCache`). Each\nline read with\
+    \ sed -n.\nSame-name definitions: 21 non-test declarations of `get`, among them\nshared/utils/Storage.ts:88\
+    \ Storage#get, app/stores/base/Store.ts:395 Store#get,\napp/stores/DocumentPresenceStore.ts:119 PresenceStore#get,\
+    \ app/stores/DocumentsStore.ts:298,\napp/stores/CollectionsStore.ts:188, app/stores/SharesStore.ts:187,\
+    \ app/stores/TemplatesStore.ts:76,\napp/utils/ApiClient.ts:411, app/models/decorators/Relation.ts:109,\
+    \ shared/utils/rfc6902/pointer.ts:87,\nserver/policies/cancan.ts:374, server/utils/lazyRegistry.ts:23,\
+    \ server/utils/environment.ts:60,\nserver/models/decorators/Encrypted.ts:69, server/models/decorators/CounterCache.ts:83,\
+    \ and\nobject-literal get() methods in server/routes/api/batch/batch.ts and server/mcp/util.ts.\n\
+    Decoys:\n  server/queues/processors/ImportsProcessor.ts:1149 and :1166: `cache.get(cacheKey)`, the\
+    \ exact\n  text of Mermaid.ts:236, but `cache` is a parameter typed Map<string, string | undefined>\
+    \ (line 1143).\n  shared/utils/LRUCache.ts:182: `this.store?.get(...)` inside LRUCache itself; `store`\
+    \ is typed\n  Storage (line 134), so it is Storage#get.\n  app/editor/extensions/Multiplayer.ts:104:\
+    \ userAwarenessCache is a Map (line 68).\nTrap: grep `\\.get\\(` returns thousands of lines, and `cache.get(`\
+    \ does not narrow it down. You have to\nfind the LRUCache instances and track their variables.\n"
+  max_tool_calls: 30
+- id: ts-references-shared-prosemirror-toplaintext
+  type: references
+  tags:
+  - references
+  prompt: 'In this Outline codebase (TypeScript), find every call site of the static method `ProsemirrorHelper.toPlainText`
+    declared as `static toPlainText(root: Node)` in `shared/utils/ProsemirrorHelper.ts`. Count only calls
+    that resolve to this exact declaration, however the class is imported or named locally; calls to any
+    other function or method named `toPlainText` (including methods of other classes that are also called
+    `ProsemirrorHelper`) do not count. Report call sites outside tests (a test file has `/test/`, `__tests__`
+    or `__mocks__` in its path, or `.test.` or `.spec.` in its file name). Do not list the definition
+    or import lines; for each call give the line on which the name `toPlainText` appears. End your answer
+    with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - shared/utils/ProsemirrorHelper.ts:498
+  - app/components/DocumentContext.tsx:67
+  - app/models/helpers/ProsemirrorHelper.ts:112
+  - app/editor/extensions/ClipboardTextSerializer.ts:59
+  - shared/editor/commands/table.ts:248
+  - app/components/CommandBar/useSearchIndex.ts:36
+  - server/models/validators/TextLength.ts:27
+  - server/models/Comment.ts:268
+  expect_none:
+  - app/actions/definitions/documents.tsx:861
+  - app/actions/definitions/templates.tsx:315
+  - app/scenes/Document/components/SizeWarning.tsx:18
+  - server/models/Document.ts:1684
+  - plugins/slack/server/api/hooks.ts:106
+  ground_truth: "Command:\n  docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs shared/utils/ProsemirrorHelper.ts\
+    \ ProsemirrorHelper.toPlainText\nOutput (no test files in it; definition dropped):\n  shared/utils/ProsemirrorHelper.ts:498\
+    \ ref title: ProsemirrorHelper.toPlainText(node),\n  app/components/DocumentContext.tsx:67 ref this.editorDoc\
+    \ ? ProsemirrorHelper.toPlainText(this.editorDoc) : \"\"\n  app/models/helpers/ProsemirrorHelper.ts:112\
+    \ ref const text = SharedProsemirrorHelper.toPlainText(\n  app/editor/extensions/ClipboardTextSerializer.ts:59\
+    \ ref .map((node) => ProsemirrorHelper.toPlainText(node))\n  shared/editor/commands/table.ts:248 ref\
+    \ let value = ProsemirrorHelper.toPlainText(cell);\n  app/components/CommandBar/useSearchIndex.ts:36\
+    \ ref text: SharedProsemirrorHelper.toPlainText(node),\n  server/models/validators/TextLength.ts:27\
+    \ ref text = ProsemirrorHelper.toPlainText(Node.fromJSON(schema, value));\n  server/models/Comment.ts:268\
+    \ ref return ProsemirrorHelper.toPlainText(node);\nDefinition: shared/utils/ProsemirrorHelper.ts:115.\
+    \ One reference group (nothing\noverrides it). Every line read with sed -n; imports checked with grep:\
+    \ the six\n`ProsemirrorHelper.` call files import from @shared/utils/ProsemirrorHelper (or\n../../utils/ProsemirrorHelper);\
+    \ app/models/helpers/ProsemirrorHelper.ts and\nuseSearchIndex.ts import it as `ProsemirrorHelper as\
+    \ SharedProsemirrorHelper`.\nSame-name definitions (6 in total, 5 besides the target):\n  app/models/helpers/ProsemirrorHelper.ts:111\
+    \ static toPlainText = (document) => ... (a DIFFERENT class also named ProsemirrorHelper)\n  server/models/helpers/DocumentHelper.tsx:271\
+    \ DocumentHelper.toPlainText\n  server/models/Comment.ts:266 Comment#toPlainText\n  shared/editor/nodes/Mention.tsx:90\
+    \ local const toPlainText\n  shared/editor/marks/Placeholder.ts:16 object method toPlainText: () =>\
+    \ \"\"\nDecoys:\n  app/actions/definitions/documents.tsx:861, app/actions/definitions/templates.tsx:315,\n\
+    \  app/scenes/Document/components/SizeWarning.tsx:18: identical text\n  `ProsemirrorHelper.toPlainText(...)`,\
+    \ but these files import ProsemirrorHelper from\n  ~/models/helpers/ProsemirrorHelper; lcn-tsrefs\
+    \ puts all three under the app helper\n  (refs app/models/helpers/ProsemirrorHelper.ts ProsemirrorHelper.toPlainText).\n\
+    \  server/models/Document.ts:1684: DocumentHelper.toPlainText (in its refs output).\n  plugins/slack/server/api/hooks.ts:106:\
+    \ comment.toPlainText() is Comment#toPlainText,\n  not a static of any helper; not in the target's\
+    \ refs.\nTrap: as a plain substring, grep `ProsemirrorHelper.toPlainText(` returns 11 lines: the 8\n\
+    real calls plus the 3 app-helper decoys, which have identical text. With a word boundary\n(`\\bProsemirrorHelper\\\
+    .toPlainText`) it returns 9: it still keeps the 3 decoys and now misses\nthe 2 `SharedProsemirrorHelper.`\
+    \ calls. useSearchIndex.ts imports both classes.\n"
+  max_tool_calls: 30
+- id: ts-references-storage-set
+  type: references
+  tags:
+  - references
+  prompt: 'In this Outline codebase (TypeScript), find every call site of the instance method `Storage.set`
+    declared as `public set<T>(key: string, value: T)` on the class `Storage` in `shared/utils/Storage.ts`.
+    Count every call that resolves to this exact method, whatever the receiver is; calls to any other
+    function or method named `set` do not count. Report call sites outside tests (a test file has `/test/`,
+    `__tests__` or `__mocks__` in its path, or `.test.` or `.spec.` in its file name). Do not list the
+    definition or import lines; for each call give the line on which the name `set` appears. End your
+    answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - app/models/Document.ts:58
+  - app/hooks/usePersistedState.ts:57
+  - app/stores/AuthStore.ts:130
+  - app/stores/UiStore.ts:173
+  - app/stores/UiStore.ts:313
+  - app/stores/UiStore.ts:566
+  - app/components/ErrorBoundary.tsx:109
+  - shared/utils/LRUCache.ts:194
+  - shared/utils/LRUCache.ts:202
+  - shared/utils/FrequencyTracker.ts:82
+  - shared/utils/FrequencyTracker.ts:83
+  - shared/editor/nodes/CheckboxListView.ts:82
+  expect_none:
+  - app/stores/UiStore.ts:433
+  - app/components/Sidebar/Sidebar.tsx:95
+  - shared/utils/LRUCache.ts:66
+  - shared/editor/nodes/ToggleBlock.ts:131
+  - app/stores/DocumentPresenceStore.ts:111
+  ground_truth: "Command:\n  docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs shared/utils/Storage.ts\
+    \ Storage.set\nOutput, test files removed (shared/editor/lib/code.test.ts, shared/utils/FrequencyTracker.test.ts,\n\
+    shared/utils/Storage.test.ts: 10 refs), definition dropped:\n  app/models/Document.ts:58 ref Storage.set(\n\
+    \  app/hooks/usePersistedState.ts:57 ref Storage.set(key, value);\n  app/stores/AuthStore.ts:130 ref\
+    \ Storage.set(this.name, data);\n  app/stores/UiStore.ts:173 ref Storage.set(THEME_STORAGE_KEY, this.theme);\n\
+    \  app/stores/UiStore.ts:313 ref Storage.set(THEME_STORAGE_KEY, this.theme);\n  app/stores/UiStore.ts:566\
+    \ ref Storage.set(UI_STORE, this.asJson);\n  app/components/ErrorBoundary.tsx:109 ref Storage.set(ERROR_TRACKING_KEY,\
+    \ JSON.stringify(updatedErrors));\n  shared/utils/LRUCache.ts:194 ref this.store?.set(this.valueKey(key),\
+    \ value);\n  shared/utils/LRUCache.ts:202 ref this.store?.set(this.keysKey, [...this.data.keys()]);\n\
+    \  shared/utils/FrequencyTracker.ts:82 ref Storage.set(this.options.key, Object.fromEntries(entries));\n\
+    \  shared/utils/FrequencyTracker.ts:83 ref Storage.set(this.options.recentKey, item);\n  shared/editor/nodes/CheckboxListView.ts:82\
+    \ ref Storage.set(storageKey, !currentlyCollapsed);\nDefinition: shared/utils/Storage.ts:58. One reference\
+    \ group. The `Storage.set(...)` callers\nuse the default export `export default new Storage()` (Storage.ts:162),\
+    \ imported as `Storage`.\nLRUCache imports the class (`import { Storage } from \"./Storage\"`), declares\n\
+    `private store?: Storage` (line 134) and assigns `new Storage(...)` (line 160), so\n`this.store?.set`\
+    \ is the same method. Each line read with sed -n.\nSame-name definitions (9, 8 besides the target):\
+    \ shared/utils/LRUCache.ts:62 LRUCache#set,\napp/stores/UiStore.ts:443 UiStore#set, app/models/decorators/Relation.ts:129\
+    \ (property setter object),\nserver/models/decorators/Encrypted.ts:99, shared/utils/rfc6902/pointer.ts:91\
+    \ Pointer#set, and\nobject-literal set() methods in server/routes/api/batch/batch.ts:140, :150 and\
+    \ server/mcp/util.ts:48.\nDecoys:\n  app/stores/UiStore.ts:433: `this.set({ sidebarCollapsed: true\
+    \ })` -> UiStore#set (lcn-tsrefs refs\n  app/stores/UiStore.ts UiStore.set). The same file holds 3\
+    \ real Storage.set calls.\n  app/components/Sidebar/Sidebar.tsx:95: ui.set(...) -> UiStore#set.\n\
+    \  shared/utils/LRUCache.ts:66: `this.data.set(key, value)`; data is a Map (line 133). It sits in\
+    \ the same file as two real calls.\n  shared/editor/nodes/ToggleBlock.ts:131: foldStateCache.set ->\
+    \ LRUCache#set (in its refs output),\n  which writes to Storage only indirectly.\n  app/stores/DocumentPresenceStore.ts:111:\
+    \ presence.set on a local Map.\nTrap: grep `Storage.set(` finds 10 of 12. It misses the two `this.store?.set(...)`\
+    \ calls,\nwhose receiver is a Storage instance declared in another part of LRUCache.\n"
+  max_tool_calls: 30
+- id: ts-references-usermemberships-getbydocumentid
+  type: references
+  tags:
+  - references
+  prompt: 'In this Outline codebase (TypeScript), find every call site of `getByDocumentId` declared on
+    `UserMembershipsStore` in `app/stores/UserMembershipsStore.ts` (`getByDocumentId = (documentId: string):
+    UserMembership | undefined => { ... }`). Count only calls that resolve to this exact store method;
+    calls to any other function or method named `getByDocumentId` do not count. Report call sites outside
+    tests (a test file has `/test/`, `__tests__` or `__mocks__` in its path, or `.test.` or `.spec.` in
+    its file name). Do not list the definition or import lines; for each call give the line on which the
+    name `getByDocumentId` appears (it may be a different line from the receiver). End your answer with
+    one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - app/stores/DocumentsStore.ts:598
+  - app/stores/UserMembershipsStore.ts:106
+  - app/models/Document.ts:763
+  - app/scenes/DocumentDelete.tsx:42
+  - app/hooks/useDocumentActiveModels.ts:17
+  - app/scenes/DocumentNew.tsx:64
+  expect_none:
+  - app/scenes/DocumentDelete.tsx:45
+  - app/scenes/DocumentNew.tsx:68
+  - app/stores/GroupMembershipsStore.ts:146
+  - app/scenes/Document/components/History/History.tsx:169
+  - app/stores/DocumentsStore.ts:701
+  - app/models/Document.ts:378
+  ground_truth: "Command:\n  docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs app/stores/UserMembershipsStore.ts\
+    \ UserMembershipsStore.getByDocumentId\nOutput (no test refs), definition dropped:\n  app/stores/DocumentsStore.ts:598\
+    \ ref this.rootStore.userMemberships.getByDocumentId(documentId);\n  app/stores/UserMembershipsStore.ts:106\
+    \ ref ? this.getByDocumentId(document.parentDocumentId)\n  app/models/Document.ts:763 ref userMemberships.getByDocumentId(this.id)\
+    \ ??\n  app/scenes/DocumentDelete.tsx:42 ref .getByDocumentId(document.id)\n  app/hooks/useDocumentActiveModels.ts:17\
+    \ ref userMemberships.getByDocumentId(document.id) ||\n  app/scenes/DocumentNew.tsx:64 ref .getByDocumentId(document.id)\n\
+    Definition: app/stores/UserMembershipsStore.ts:97. One reference group. Lines read with\nsed -n: DocumentDelete.tsx:41-42\
+    \ and DocumentNew.tsx:63-64 are `userMemberships` on one\nline and `.getByDocumentId(document.id)`\
+    \ on the next.\nAll 32 non-test `grep -rnw getByDocumentId` hits were checked. Those not in the set\
+    \ resolve to\nother stores, or (documents.tsx:875/880, `stores.shares...`) are SharesStore calls the\
+    \ compiler\ncannot type; none is a missed UserMembershipsStore call.\nSame-name definitions (6, 5\
+    \ besides the target), all arrow-function properties:\n  app/stores/GroupMembershipsStore.ts:137,\
+    \ app/stores/SharesStore.ts:184,\n  app/stores/SubscriptionsStore.ts:52, app/stores/RevisionsStore.ts:39,\
+    \ app/stores/EventsStore.ts:19.\nDecoys (each confirmed by lcn-tsrefs on the other declaration):\n\
+    \  DocumentDelete.tsx:45 and DocumentNew.tsx:68: the same text `.getByDocumentId(document.id)`\n \
+    \ three or four lines below a real call; the receiver on the line before is groupMemberships\n  ->\
+    \ GroupMembershipsStore.\n  GroupMembershipsStore.ts:146: `? this.getByDocumentId(document.parentDocumentId)`,\
+    \ the same\n  text as UserMembershipsStore.ts:106, in the sibling store -> GroupMembershipsStore.\n\
+    \  History.tsx:169: `.getByDocumentId(document.id)` with `revisions` on the line before -> RevisionsStore.\n\
+    \  DocumentsStore.ts:701 and Document.ts:378: shares.getByDocumentId -> SharesStore (both files also\
+    \ hold a real call).\nNot used as decoys (adjacent to real lines): Document.ts:764 and useDocumentActiveModels.ts:18\
+    \ (groupMemberships).\nTrap: grep `userMemberships.getByDocumentId` finds 3 of 6. The two chained\
+    \ calls and the\n`this.` call need the receiver resolved, and identical lines elsewhere belong to\
+    \ other stores.\n"
+  max_tool_calls: 30
+- id: ts-alias-header-height-constant
+  type: alias
+  tags:
+  - alias
+  prompt: 'In this Outline codebase (TypeScript), the constant `HEADER_HEIGHT` is exported from `shared/constants.ts`
+    (`export const HEADER_HEIGHT = 56;`). Find every place in files under `app/components/` or `app/editor/`
+    where this exported constant''s value is used. It can reach a file in any way: imported directly,
+    imported through another module that re-exports it, or imported under a different local name. Other
+    constants that happen to be named `HEADER_HEIGHT` do not count. No test files are involved (a test
+    file has `/test/`, `__tests__` or `__mocks__` in its path, or `.test.` or `.spec.` in its file name).
+    Do not list import or export/re-export statements or the definition; give the line of each use. End
+    your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - app/components/Header.tsx:337
+  - app/components/Table.tsx:174
+  - app/components/Table.tsx:952
+  - app/components/Sidebar/Shared.tsx:141
+  - app/editor/components/FloatingToolbar.tsx:210
+  - app/editor/components/StickyBlockToolbar.tsx:195
+  expect_none:
+  - app/components/Table.tsx:50
+  - app/components/Table.tsx:381
+  - app/components/Table.tsx:844
+  - app/components/Table.tsx:940
+  ground_truth: "Command:\n  docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs shared/constants.ts\
+    \ HEADER_HEIGHT\nThe full output has 43 non-definition ref lines in 19 files and no test files: 22\
+    \ uses, and\nthe rest are import/export lines (Table.tsx:22 is listed twice). Kept here: the lines\
+    \ under\napp/components/ or app/editor/:\n  app/components/Header.tsx:13 ref import { HEADER_HEIGHT,\
+    \ MOBILE_TOUCH_TARGET } from \"@shared/constants\";  (import, excluded)\n  app/components/Header.tsx:32\
+    \ ref export { HEADER_HEIGHT };                                               (re-export, excluded)\n\
+    \  app/components/Header.tsx:337 ref min-height: ${HEADER_HEIGHT}px;\n  app/components/Table.tsx:22\
+    \ ref import { HEADER_HEIGHT as APP_HEADER_HEIGHT } from \"@shared/constants\";  (import, excluded)\n\
+    \  app/components/Table.tsx:174 ref isMobile ? Math.min(stickyOffset, APP_HEADER_HEIGHT) : stickyOffset\n\
+    \  app/components/Table.tsx:952 ref `${Math.min($topPos, APP_HEADER_HEIGHT)}px`};\n  app/components/Sidebar/Shared.tsx:7\
+    \ ref import { HEADER_HEIGHT } from \"@shared/constants\";               (import, excluded)\n  app/components/Sidebar/Shared.tsx:141\
+    \ ref props.$hasBranding ? 0 : HEADER_HEIGHT}px;\n  app/editor/components/FloatingToolbar.tsx:10 ref\
+    \ import { HEADER_HEIGHT } from \"~/components/Header\";     (import, excluded)\n  app/editor/components/FloatingToolbar.tsx:210\
+    \ ref HEADER_HEIGHT,   (argument of Math.max at line 209)\n  app/editor/components/StickyBlockToolbar.tsx:9\
+    \ ref import { HEADER_HEIGHT } from \"~/components/Header\";   (import, excluded)\n  app/editor/components/StickyBlockToolbar.tsx:195\
+    \ ref top: calc(var(--header-offset, ${HEADER_HEIGHT}px) + ${margin}px);\nPaths: Header.tsx and Sidebar/Shared.tsx\
+    \ import directly from @shared/constants. The two\napp/editor files get it through the re-export `export\
+    \ { HEADER_HEIGHT }` in\napp/components/Header.tsx:32. Table.tsx imports it as APP_HEADER_HEIGHT.\
+    \ Each line read\nwith sed -n; `grep -rnw HEADER_HEIGHT app/components app/editor` cross-checked.\n\
+    Same-name definitions: shared/constants.ts:20 (target) and app/components/Table.tsx:50\n`const HEADER_HEIGHT\
+    \ = 40;` (module-local, for the table's column header).\nDecoys: app/components/Table.tsx:50 (the\
+    \ local declaration) and its uses at Table.tsx:381,\n:844, :940, all bare `HEADER_HEIGHT` in a file\
+    \ whose real uses are spelled APP_HEADER_HEIGHT.\nTrap: grep `HEADER_HEIGHT` in the scope returns\
+    \ the 4 local-constant lines as false positives.\nIt misses both APP_HEADER_HEIGHT uses, and a grep\
+    \ -w for APP_HEADER_HEIGHT alone misses the\nrest. Without the scope the answer would be 22 uses,\
+    \ which is why the prompt limits it to\napp/components/ and app/editor/.\n"
+  max_tool_calls: 30
+- id: ts-alias-img-default-export
+  type: alias
+  tags:
+  - alias
+  prompt: 'In this Outline codebase (TypeScript), `shared/editor/components/Img.tsx` default-exports a
+    function component declared as `export default function Img({ src, alt, ...rest }: Props)`. Find every
+    place outside tests where this exported function itself is used (rendered as JSX, called, or passed
+    as a value), under whatever local name it is imported. Count only references to this function binding.
+    Other bindings do not count: local components that wrap it, and anything else that happens to be named
+    `Img` or `Image`. A test file has `/test/`, `__tests__` or `__mocks__` in its path, or `.test.` or
+    `.spec.` in its file name. Do not list import lines or the definition; give the line of each use.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - shared/editor/embeds/Diagrams.tsx:20
+  - shared/editor/embeds/PlantUml.tsx:18
+  - shared/editor/embeds/index.tsx:35
+  - app/editor/menus/block.tsx:35
+  expect_none:
+  - shared/editor/embeds/index.tsx:142
+  - shared/editor/embeds/index.tsx:733
+  - app/editor/menus/block.tsx:275
+  - app/editor/menus/block.tsx:282
+  ground_truth: "Command:\n  docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs shared/editor/components/Img.tsx\
+    \ Img\nOutput (no test refs), definition dropped:\n  shared/editor/embeds/Diagrams.tsx:3 ref import\
+    \ Image from \"../components/Img\";      (import, excluded)\n  shared/editor/embeds/Diagrams.tsx:20\
+    \ ref <Image\n  shared/editor/embeds/PlantUml.tsx:3 ref import Image from \"../components/Img\"; \
+    \     (import, excluded)\n  shared/editor/embeds/PlantUml.tsx:18 ref <Image\n  shared/editor/embeds/index.tsx:9\
+    \ ref import Image from \"../components/Img\";         (import, excluded)\n  shared/editor/embeds/index.tsx:35\
+    \ ref const Img = styled(Image)<{ $invertable?: boolean }>`\n  app/editor/menus/block.tsx:26 ref import\
+    \ Image from \"@shared/editor/components/Img\"; (import, excluded)\n  app/editor/menus/block.tsx:35\
+    \ ref const Img = styled(Image)`\nDefinition: shared/editor/components/Img.tsx:12. All four importers\
+    \ rename the default\nexport to `Image`. Two of them (embeds/index.tsx:35, menus/block.tsx:35) then\
+    \ declare a\nNEW local `const Img = styled(Image)`. Each line read with sed -n. grep -rnw 'Img' confirms\n\
+    no other file mentions the name.\nDecoys: the `<Img .../>` JSX in shared/editor/embeds/index.tsx (53\
+    \ lines, e.g. :142 Airtable,\n:733 PlantUML) and app/editor/menus/block.tsx:275 and :282. They render\
+    \ the local styled\nwrapper `Img`, a different binding from the exported function; none is in the\
+    \ refs output.\nTrap: non-test `grep -rnw Img` returns 62 lines. 55 of them are JSX uses of the local\
+    \ styled\nwrapper, and the rest are the definition, 4 import lines and the 2 `const Img =` lines.\
+    \ It\nalso misses the two `<Image` uses in Diagrams.tsx and PlantUml.tsx. `grep -rnw Image` returns\n\
+    42 lines, mostly unrelated: t(\"Image\") labels, the Image node, and others.\n"
+  max_tool_calls: 30
+- id: ts-alias-mermaid-pluginkey
+  type: alias
+  tags:
+  - alias
+  prompt: 'In this Outline codebase (TypeScript), `shared/editor/extensions/Mermaid.ts` exports the constant
+    `pluginKey` (`export const pluginKey = new PluginKey("mermaid");`). Find every place outside tests
+    where this exported constant is used, however it is imported (including under a different local name).
+    Other variables named `pluginKey` do not count. A test file has `/test/`, `__tests__` or `__mocks__`
+    in its path, or `.test.` or `.spec.` in its file name. Do not list import lines or the definition;
+    give the line of each use. End your answer with one line: `ANSWER: ` followed by every call site as
+    `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - shared/editor/extensions/Mermaid.ts:411
+  - shared/editor/extensions/Mermaid.ts:429
+  - shared/editor/extensions/Mermaid.ts:525
+  - shared/editor/extensions/Mermaid.ts:566
+  - shared/editor/nodes/CodeFence.ts:358
+  - shared/editor/nodes/CodeFence.ts:371
+  - shared/editor/nodes/CodeFence.ts:681
+  - shared/editor/nodes/CodeFence.ts:766
+  - app/editor/menus/code.tsx:65
+  expect_none:
+  - app/editor/extensions/DragHandle.ts:175
+  - app/editor/extensions/FindAndReplace.tsx:599
+  - shared/editor/extensions/Diff.ts:159
+  - shared/editor/extensions/ColorSwatchPreview.ts:56
+  ground_truth: "Command:\n  docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs shared/editor/extensions/Mermaid.ts\
+    \ pluginKey\nOutput (no test refs), definition dropped; the import specifiers appear twice, once per\
+    \ reference group:\n  shared/editor/nodes/CodeFence.ts:45 ref pluginKey as mermaidPluginKey,   (import,\
+    \ excluded)\n  app/editor/menus/code.tsx:5 ref pluginKey as mermaidPluginKey,            (import,\
+    \ excluded)\n  shared/editor/extensions/Mermaid.ts:411 ref key: pluginKey,\n  shared/editor/extensions/Mermaid.ts:429\
+    \ ref const mermaidMeta = transaction.getMeta(pluginKey);\n  shared/editor/extensions/Mermaid.ts:525\
+    \ ref const mermaidState = pluginKey.getState(newState) as MermaidState;\n  shared/editor/extensions/Mermaid.ts:566\
+    \ ref const mermaidState = pluginKey.getState(view.state) as MermaidState;\n  shared/editor/nodes/CodeFence.ts:358\
+    \ ref const mermaidState = mermaidPluginKey.getState(state) as MermaidState;\n  shared/editor/nodes/CodeFence.ts:371\
+    \ ref .setMeta(mermaidPluginKey, {\n  shared/editor/nodes/CodeFence.ts:681 ref const mermaidState\
+    \ = mermaidPluginKey.getState(state) as MermaidState;\n  shared/editor/nodes/CodeFence.ts:766 ref\
+    \ !tr.getMeta(mermaidPluginKey)\n  app/editor/menus/code.tsx:65 ref const isEditingMermaid = !!(mermaidPluginKey.getState(state)\
+    \ as MermaidState)\nDefinition: shared/editor/extensions/Mermaid.ts:29. The only importers are CodeFence.ts\n\
+    (lines 44-47) and menus/code.tsx (line 5), both as `pluginKey as mermaidPluginKey`. Each line\nread\
+    \ with sed -n; `grep -rnw 'pluginKey\\|mermaidPluginKey'` cross-checked.\nSame-name definitions: five\
+    \ other module- or function-local `pluginKey` constants:\napp/editor/extensions/DragHandle.ts:35,\
+    \ app/editor/extensions/FindAndReplace.tsx:17,\napp/editor/extensions/CommentGutter.tsx:46, shared/editor/extensions/Diff.ts:14,\n\
+    shared/editor/extensions/ColorSwatchPreview.ts:23.\nDecoys (uses of those local constants, textually\
+    \ like real uses):\n  DragHandle.ts:175 `pluginKey.getState(view.state)`, the same call as Mermaid.ts:566;\n\
+    \  FindAndReplace.tsx:599 `key: pluginKey,`, the same text as Mermaid.ts:411;\n  Diff.ts:159 `tr.getMeta(pluginKey)`;\
+    \ ColorSwatchPreview.ts:56 `pluginKey.getState(state)`.\nTrap: non-test `grep -rnw pluginKey` returns\
+    \ 37 lines in 8 files, and 30 of them belong to\nthe other five constants. It also misses the 5 uses\
+    \ spelled mermaidPluginKey.\n"
+  max_tool_calls: 30
+- id: ts-hierarchy-api-import-task
+  type: hierarchy
+  tags:
+  - hierarchy
+  prompt: 'In Outline''s server, `APIImportTask` (server/queues/tasks/APIImportTask.ts) is the abstract
+    generic base class for the queue tasks that import pages from an external service. List every class
+    that extends it, directly or indirectly (a subclass of a subclass counts), including abstract ones,
+    anywhere in the repository, outside tests. End your answer with one line: `ANSWER: ` followed by every
+    class as `<file path>::<ClassName>`, comma-separated.'
+  expect_all:
+  - server/queues/tasks/JSONAPIImportTask.ts::JSONAPIImportTask
+  - server/queues/tasks/MarkdownAPIImportTask.ts::MarkdownAPIImportTask
+  - plugins/notion/server/tasks/NotionAPIImportTask.ts::NotionAPIImportTask
+  - server/queues/tasks/OKFAPIImportTask.ts::OKFAPIImportTask
+  - plugins/slab/server/tasks/SlabAPIImportTask.ts::SlabAPIImportTask
+  expect_none:
+  - server/queues/tasks/DocumentImportTask.ts::DocumentImportTask
+  - server/queues/tasks/UploadAttachmentsForImportTask.ts::UploadAttachmentsForImportTask
+  - plugins/notion/server/processors/NotionImportsProcessor.ts::NotionImportsProcessor
+  - server/queues/tasks/APIImportTask.ts::APIImportTask
+  ground_truth: "Command: docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 impls server/queues/tasks/APIImportTask.ts\
+    \ APIImportTask\nOutput, test files excluded (none were present), base line dropped:\n  plugins/notion/server/tasks/NotionAPIImportTask.ts:25\
+    \ impl export default class NotionAPIImportTask extends APIImportTask<IntegrationService.Notion> {\n\
+    \  server/queues/tasks/MarkdownAPIImportTask.ts:168 impl export default class MarkdownAPIImportTask\
+    \ extends APIImportTask<Markdown> {\n  server/queues/tasks/JSONAPIImportTask.ts:126 impl export default\
+    \ class JSONAPIImportTask extends APIImportTask<Service> {\n  plugins/slab/server/tasks/SlabAPIImportTask.ts:228\
+    \ impl export default class SlabAPIImportTask extends MarkdownAPIImportTask {\n  server/queues/tasks/OKFAPIImportTask.ts:19\
+    \ impl export default class OKFAPIImportTask extends MarkdownAPIImportTask {\nSet: 5 classes. 3 are\
+    \ direct, each with a generic argument. OKFAPIImportTask and SlabAPIImportTask are\nindirect through\
+    \ MarkdownAPIImportTask. Checked by reading the declarations and imports: the Notion\ntask imports\
+    \ APIImportTask from \"@server/queues/tasks/APIImportTask\". The Slab task imports\nMarkdownAPIImportTask\
+    \ from \"@server/queues/tasks/MarkdownAPIImportTask\" and OKF imports it from\n\"./MarkdownAPIImportTask\"\
+    .\nWhy grep gets it wrong: the base declaration spans three lines (`abstract class APIImportTask<`\
+    \ /\n`T extends ImportableIntegrationService,` / `> extends BaseTask<Props> {`). `grep \"extends APIImportTask\"\
+    `\nfinds only the 3 direct subclasses and misses the 2 indirect ones. Two of the five live under plugins/,\n\
+    so a search limited to server/ misses Notion and Slab. A search on class names ending in \"ImportTask\"\
+    \npicks up unrelated tasks.\nDecoys: DocumentImportTask (server/queues/tasks/DocumentImportTask.ts:44)\
+    \ and\nUploadAttachmentsForImportTask (server/queues/tasks/UploadAttachmentsForImportTask.ts:21) both\n\
+    extend BaseTask directly. NotionImportsProcessor (plugins/notion/server/processors/NotionImportsProcessor.ts:13)\n\
+    extends ImportsProcessor, a sibling processor hierarchy. APIImportTask itself is the base, not a subclass.\n"
+  max_tool_calls: 30
+- id: ts-hierarchy-app-paranoid-model
+  type: hierarchy
+  tags:
+  - hierarchy
+  prompt: 'Outline''s web client defines an abstract model base class `ParanoidModel` in app/models/base/ParanoidModel.ts.
+    List every class that extends this class, directly or indirectly (a subclass of a subclass counts),
+    including abstract classes, outside tests. End your answer with one line: `ANSWER: ` followed by every
+    class as `<file path>::<ClassName>`, comma-separated.'
+  expect_all:
+  - app/models/base/ArchivableModel.ts::ArchivableModel
+  - app/models/Collection.ts::Collection
+  - app/models/User.ts::User
+  - app/models/oauth/OAuthClient.ts::OAuthClient
+  - app/models/Revision.ts::Revision
+  - app/models/Template.ts::Template
+  - app/models/Document.ts::Document
+  expect_none:
+  - server/models/User.ts::User
+  - server/models/Collection.ts::Collection
+  - server/models/Document.ts::Document
+  - server/models/Revision.ts::Revision
+  - server/models/oauth/OAuthClient.ts::OAuthClient
+  - app/models/Group.ts::Group
+  ground_truth: "Command: docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 impls app/models/base/ParanoidModel.ts\
+    \ ParanoidModel\nOutput, test files excluded, class declarations kept:\n  app/models/base/ArchivableModel.ts:4\
+    \ impl export default abstract class ArchivableModel extends ParanoidModel {\n  app/models/Collection.ts:28\
+    \ impl export default class Collection extends ParanoidModel {\n  app/models/User.ts:26 impl class\
+    \ User extends ParanoidModel implements Searchable {\n  app/models/oauth/OAuthClient.ts:11 impl class\
+    \ OAuthClient extends ParanoidModel {\n  app/models/Revision.ts:16 impl class Revision extends ParanoidModel\
+    \ {\n  app/models/Template.ts:15 impl export default class Template extends ParanoidModel implements\
+    \ Searchable {\n  app/models/Document.ts:48 impl export default class Document extends ArchivableModel\
+    \ implements Searchable {\nDropped from the output: app/models/base/ParanoidModel.ts:4 (the base itself)\
+    \ and five non-class\n\"impl\" hits (app/stores/UsersStore.ts:105, app/components/Facepile.tsx:47,\n\
+    app/components/HoverPreview/HoverPreviewGroup.tsx:53, app/models/Document.ts:502,\napp/stores/DocumentsStore.ts:214),\
+    \ which are array/object literals typed with these models.\nSet: 7 classes, 6 direct plus app Document,\
+    \ which is indirect through app/models/base/ArchivableModel.ts.\nChecked by reading each declaration\
+    \ and its import: all six direct subclasses import the class from\napp/models/base (as \"./base/ParanoidModel\"\
+    , \"../base/ParanoidModel\" or \"~/models/base/ParanoidModel\"),\nand app/models/Document.ts imports\
+    \ ArchivableModel from \"./base/ArchivableModel\", which extends it.\nWhy grep gets it wrong: `grep\
+    \ -rn \"extends ParanoidModel\"` also returns 15 server Sequelize models.\nserver/models/base/ParanoidModel.ts\
+    \ is a different class with the same name, imported with the\nidentical text `import ParanoidModel\
+    \ from \"./base/ParanoidModel\"`. Five of them have the same class\nnames as client models (User,\
+    \ Collection, Revision, Template, OAuthClient). The same grep misses app\nDocument, which extends\
+    \ ParanoidModel only through ArchivableModel.\nDecoys: server/models/{User,Collection,Revision}.ts\
+    \ and server/models/oauth/OAuthClient.ts extend the\nserver ParanoidModel. server/models/Document.ts:326\
+    \ extends the server's own ArchivableModel. app/models/Group.ts:25\nis a client model that implements\
+    \ Searchable like User and Template but extends Model directly.\n"
+  max_tool_calls: 30
+- id: ts-hierarchy-export-task
+  type: hierarchy
+  tags:
+  - hierarchy
+  prompt: 'In Outline''s server, `ExportTask` (server/queues/tasks/ExportTask.ts) is the abstract base
+    class for the queue tasks that export a workspace or a collection to a file. List every class that
+    extends it, directly or indirectly (a subclass of a subclass counts), including abstract ones, anywhere
+    in the repository, outside tests. End your answer with one line: `ANSWER: ` followed by every class
+    as `<file path>::<ClassName>`, comma-separated.'
+  expect_all:
+  - server/queues/tasks/ExportDocumentTreeTask.ts::ExportDocumentTreeTask
+  - server/queues/tasks/ExportJSONTask.ts::ExportJSONTask
+  - server/queues/tasks/ExportHTMLZipTask.ts::ExportHTMLZipTask
+  - server/queues/tasks/ExportMarkdownZipTask.ts::ExportMarkdownZipTask
+  - server/queues/tasks/ExportOKFZipTask.ts::ExportOKFZipTask
+  - server/queues/tasks/ExportTextBundleZipTask.ts::ExportTextBundleZipTask
+  expect_none:
+  - server/queues/tasks/ExportTask.ts::ExportTask
+  - server/queues/processors/FileOperationCreatedProcessor.ts::FileOperationCreatedProcessor
+  - server/emails/templates/ExportSuccessEmail.tsx::ExportSuccessEmail
+  ground_truth: "Command: docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 impls server/queues/tasks/ExportTask.ts\
+    \ ExportTask\nOutput, test files excluded (none were present), base line dropped:\n  server/queues/tasks/ExportDocumentTreeTask.ts:23\
+    \ impl export default abstract class ExportDocumentTreeTask extends ExportTask {\n  server/queues/tasks/ExportJSONTask.ts:19\
+    \ impl export default class ExportJSONTask extends ExportTask {\n  server/queues/tasks/ExportHTMLZipTask.ts:7\
+    \ impl export default class ExportHTMLZipTask extends ExportDocumentTreeTask {\n  server/queues/tasks/ExportMarkdownZipTask.ts:7\
+    \ impl export default class ExportMarkdownZipTask extends ExportDocumentTreeTask {\n  server/queues/tasks/ExportOKFZipTask.ts:7\
+    \ impl export default class ExportOKFZipTask extends ExportDocumentTreeTask {\n  server/queues/tasks/ExportTextBundleZipTask.ts:7\
+    \ impl export default class ExportTextBundleZipTask extends ExportDocumentTreeTask {\nSet: 6 classes.\
+    \ 2 are direct (the abstract ExportDocumentTreeTask and ExportJSONTask). The other 4 are\nindirect\
+    \ through ExportDocumentTreeTask. Checked by reading each declaration and its import of the\nparent\
+    \ from the same directory.\nWhy grep gets it wrong: `grep \"extends ExportTask\"` returns only 2 of\
+    \ the 6. The intermediate name\nExportDocumentTreeTask does not contain \"ExportTask\" as a substring,\
+    \ so even a loose\n`extends \\w*ExportTask` pattern misses the four zip/bundle tasks. The agent has\
+    \ to follow the second level.\nDecoys: ExportTask is the base, not a subclass. FileOperationCreatedProcessor\n\
+    (server/queues/processors/FileOperationCreatedProcessor.ts:11) imports and schedules every concrete\n\
+    export task but extends BaseProcessor. ExportSuccessEmail (server/emails/templates/ExportSuccessEmail.tsx:33)\n\
+    has an Export* name but extends BaseEmail.\n"
+  max_tool_calls: 30
+- id: ts-override-searchable-search-content
+  type: override
+  tags:
+  - override
+  prompt: 'In Outline''s web client, the interface `Searchable` (app/models/interfaces/Searchable.ts)
+    declares a getter `searchContent`. If the declared type of `Searchable.searchContent` changes, which
+    getters that implement it must change, as the TypeScript compiler sees it, outside tests? End your
+    answer with one line: `ANSWER: ` followed by every method as `<file path>::<Class.method>`, comma-separated.'
+  expect_all:
+  - app/models/Group.ts::Group.searchContent
+  - app/models/User.ts::User.searchContent
+  - app/models/Document.ts::Document.searchContent
+  - app/models/ApiKey.ts::ApiKey.searchContent
+  - app/models/Share.ts::Share.searchContent
+  - app/models/Template.ts::Template.searchContent
+  - app/models/WebhookSubscription.ts::WebhookSubscription.searchContent
+  expect_none:
+  - app/models/Collection.ts::Collection.searchContent
+  - app/models/Emoji.ts::Emoji.searchContent
+  ground_truth: "Command: docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 impls app/models/interfaces/Searchable.ts\
+    \ Searchable.searchContent\nOutput, test files excluded (none were present):\n  app/models/Group.ts:90\
+    \ impl get searchContent(): string[] {\n  app/models/User.ts:100 impl get searchContent(): string[]\
+    \ {\n  app/models/Document.ts:101 impl get searchContent(): string {\n  app/models/ApiKey.ts:61 impl\
+    \ get searchContent(): string[] {\n  app/models/Share.ts:130 impl get searchContent(): string[] {\n\
+    \  app/models/Template.ts:30 impl get searchContent(): string {\n  app/models/WebhookSubscription.ts:44\
+    \ impl get searchContent(): string[] {\nSet: 7 getters. Checked: each class declares `implements Searchable`\
+    \ (Group.ts:25, User.ts:26,\nDocument.ts:48, ApiKey.ts:9, Share.ts:13, Template.ts:15, WebhookSubscription.ts:8)\
+    \ and also has the\nsecond member, the searchSuppressed getter. No class extends any of the seven.\n\
+    Why grep gets it wrong: `grep -rn \"get searchContent\"` returns 9 getters plus the interface line.\n\
+    Decoys: app/models/Collection.ts:131 and app/models/Emoji.ts:39 define a getter with the same name\n\
+    and a similar body (displayName / name). Collection (extends ParanoidModel) and Emoji (extends Model)\n\
+    do not declare `implements Searchable` and have no searchSuppressed getter, so they are not even\n\
+    structurally assignable to Searchable. Store.findByQuery (app/stores/base/Store.ts:193) reads\nsearchContent\
+    \ only through a `T & Searchable` cast, so the compiler checks neither getter against the interface.\n"
+  max_tool_calls: 30
+- id: ts-override-store-get
+  type: override
+  tags:
+  - override
+  prompt: 'In Outline''s web client, the generic base class `Store` (app/stores/base/Store.ts) has a method
+    `get(id)`. If the signature of `Store.get` changes, which methods that override it in its subclasses
+    (direct or indirect) must change, outside tests? End your answer with one line: `ANSWER: ` followed
+    by every method as `<file path>::<Class.method>`, comma-separated.'
+  expect_all:
+  - app/stores/CollectionsStore.ts::CollectionsStore.get
+  - app/stores/DocumentsStore.ts::DocumentsStore.get
+  - app/stores/SharesStore.ts::SharesStore.get
+  - app/stores/TemplatesStore.ts::TemplatesStore.get
+  expect_none:
+  - app/stores/DocumentPresenceStore.ts::PresenceStore.get
+  - shared/utils/LRUCache.ts::LRUCache.get
+  - app/utils/ApiClient.ts::ApiClient.get
+  - shared/utils/Storage.ts::Storage.get
+  ground_truth: "Command: docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 impls app/stores/base/Store.ts\
+    \ Store.get\nOutput, test files excluded (none were present), base line app/stores/base/Store.ts:395\
+    \ dropped:\n  app/stores/CollectionsStore.ts:188 impl get(id: string = \"\"): Collection | undefined\
+    \ {\n  app/stores/DocumentsStore.ts:298 impl get(id: string): Document | undefined {\n  app/stores/SharesStore.ts:187\
+    \ impl get(id: string): Share | undefined {\n  app/stores/TemplatesStore.ts:76 impl get(id: string):\
+    \ Template | undefined {\nSet: 4 methods. Checked by reading the class declarations. DocumentsStore,\
+    \ SharesStore and\nTemplatesStore extend Store<...> directly. CollectionsStore extends IndexedStore<Collection>\n\
+    (app/stores/base/IndexedStore.ts), which extends Store<T>, so its override is indirect. IndexedStore\n\
+    does not define get. No subclass defines get as an arrow-function property.\nWhy grep gets it wrong:\
+    \ \"get(\" occurs in thousands of lines, so the agent has to narrow by class.\nNarrowing by directory\
+    \ is also wrong: app/stores/DocumentPresenceStore.ts:119 defines\n`public get(documentId: string)`\
+    \ with almost the same signature, in a file named *Store, but its\nclass PresenceStore extends nothing.\n\
+    Decoys: PresenceStore.get (above), LRUCache.get (shared/utils/LRUCache.ts:36), ApiClient.get\n(app/utils/ApiClient.ts:411,\
+    \ arrow property) and Storage.get (shared/utils/Storage.ts:88) all have the\nsame name but are not\
+    \ in the Store hierarchy.\n"
+  max_tool_calls: 30

@@ -36,7 +36,10 @@ def check(label: str, ok: bool, detail: str = "") -> None:
 def parse_all_json() -> None:
     print("\n[json]")
     for path in sorted(ROOT.rglob("*.json")):
-        if ".git" in path.parts or "node_modules" in path.parts:
+        # Benchmark build contexts and run output hold third-party corpora (JSONC tsconfig
+        # files and the like) and are gitignored; they are not this project's config.
+        if ".git" in path.parts or "node_modules" in path.parts or any(
+                part in (".build", ".build-nav", ".build-ts", "runs") for part in path.parts):
             continue
         try:
             json.loads(path.read_text())
