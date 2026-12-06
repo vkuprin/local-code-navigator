@@ -1,0 +1,1 @@
+In worker.py there is a function `_should_auto_heal_diff`. What does it return when the call it wraps raises an exception, and which module does it delegate to when it does not? Quote the returned value exactly.

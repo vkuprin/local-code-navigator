@@ -1,0 +1,1 @@
+In worker.py there is a module-level async function `send_content_changed_notification`. Find every real reference to that specific function. Give file and line evidence. Do not include same-name methods or unrelated definitions.

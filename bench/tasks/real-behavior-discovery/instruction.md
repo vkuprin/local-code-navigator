@@ -1,0 +1,1 @@
+A request can succeed at the HTTP level while the page that comes back is not the real content - for example an interstitial challenge page, or a near-empty shell that only works once scripts run. Where in this codebase is that judgement made? Name the file and the function.

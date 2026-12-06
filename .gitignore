@@ -9,3 +9,8 @@
 
 # Byte-code from importing the launcher in tests/semble_api_contract.py.
 __pycache__/
+
+# Benchmark build context (holds the private corpus) and Harbor job output (holds
+# tool outputs quoting it). Neither may ever be committed.
+bench/.build/
+bench/runs/
