@@ -1,0 +1,29 @@
+.claude-plugin/marketplace.json
+  s_7a857eff47c400::t_d7d49c03aaeae5 4,15
+CHANGELOG.md
+  s_7a857eff47c400::t_3b33dd4cb6ccf8 3-7
+COMPATIBILITY.md
+  s_7a857eff47c400::t_db790995c69b76 11
+ROADMAP.md
+  s_7a857eff47c400::t_a9a4e09df507db 30-33,35-36,40-42,44,46-48,50-53,57-58
+plugins/local-code-navigator/.claude-plugin/plugin.json
+  s_7a857eff47c400::t_f86342afd03af5 5
+plugins/local-code-navigator/.codex-plugin/plugin.json
+  s_7a857eff47c400::t_38af3b070fc54f 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8655b825e96b88e8abb12c39185a05d291d744d1",
+  "prompts": {},
+  "sessions": {
+    "s_7a857eff47c400": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18293ebf-e8e1-4dc1-8424-2558c624b323",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitaly Kuprin <vitas_s@inbox.lv>"
+    }
+  }
+}
