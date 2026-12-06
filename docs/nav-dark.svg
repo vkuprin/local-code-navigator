@@ -1,48 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif">
-<title id="title">Correct answers per setup on hard navigation questions</title>
-<desc id="desc">my plugin: 54 of 54 correct; both: 54 of 54 correct; Serena only: 54 of 54 correct; Semble only: 54 of 54 correct; none: 54 of 54 correct. No run called Serena or Semble.</desc>
-<rect x="0.5" y="0.5" width="899" height="499" rx="12" fill="#191919" stroke="rgba(255,255,255,0.10)"/>
-<line x1="220" y1="170" x2="220" y2="380" stroke="#474747"/>
-<line x1="580" y1="170" x2="580" y2="380" stroke="#303030" stroke-dasharray="3 3"/>
-<text x="32" y="44" font-size="18" font-weight="600" fill="#efefef" text-anchor="start">Hard navigation questions on a 4,378-file codebase: every setup found everything,</text>
-<text x="32" y="68" font-size="18" font-weight="600" fill="#efefef" text-anchor="start">and the agent never called Serena or Semble</text>
-<text x="32" y="94" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">18 questions x 3 runs = 54 runs per setup. Saleor, pinned commit. Claude Code 2.1.337, claude-sonnet-5-5.</text>
-<text x="32" y="114" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">6 find code from a description, 4 every real caller, 4 call chains across files, 4 what breaks on a change.</text>
-<text x="220" y="156" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">correct answers, of 54</text>
-<text x="705" y="156" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">used Serena or Semble</text>
-<text x="868" y="156" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="end">median time</text>
-<text x="206" y="184" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">my plugin</text>
-<text x="206" y="200" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">Serena + Semble + routing rule</text>
-<path d="M220.0,176.0 H576.0 Q580.0,176.0 580.0,180.0 V196.0 Q580.0,200.0 576.0,200.0 H220.0 Z" fill="#338ced"><title>my plugin: 54 of 54 correct</title></path>
-<text x="590.0" y="193" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">54 of 54</text>
-<text x="705" y="193" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">0 of 54</text>
-<text x="868" y="193" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">7.3 s</text>
-<text x="206" y="228" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">both</text>
-<text x="206" y="244" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">Serena + Semble</text>
-<path d="M220.0,220.0 H576.0 Q580.0,220.0 580.0,224.0 V240.0 Q580.0,244.0 576.0,244.0 H220.0 Z" fill="#338ced"><title>both: 54 of 54 correct</title></path>
-<text x="590.0" y="237" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">54 of 54</text>
-<text x="705" y="237" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">0 of 54</text>
-<text x="868" y="237" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">7.1 s</text>
-<text x="206" y="272" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Serena only</text>
-<text x="206" y="288" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">symbols and references</text>
-<path d="M220.0,264.0 H576.0 Q580.0,264.0 580.0,268.0 V284.0 Q580.0,288.0 576.0,288.0 H220.0 Z" fill="#338ced"><title>Serena only: 54 of 54 correct</title></path>
-<text x="590.0" y="281" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">54 of 54</text>
-<text x="705" y="281" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">0 of 54</text>
-<text x="868" y="281" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">7.4 s</text>
-<text x="206" y="316" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Semble only</text>
-<text x="206" y="332" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">search by meaning</text>
-<path d="M220.0,308.0 H576.0 Q580.0,308.0 580.0,312.0 V328.0 Q580.0,332.0 576.0,332.0 H220.0 Z" fill="#338ced"><title>Semble only: 54 of 54 correct</title></path>
-<text x="590.0" y="325" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">54 of 54</text>
-<text x="705" y="325" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">0 of 54</text>
-<text x="868" y="325" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">7.5 s</text>
-<text x="206" y="360" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">none</text>
-<text x="206" y="376" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">Claude Code&#x27;s own tools</text>
-<path d="M220.0,352.0 H576.0 Q580.0,352.0 580.0,356.0 V372.0 Q580.0,376.0 576.0,376.0 H220.0 Z" fill="#338ced"><title>none: 54 of 54 correct</title></path>
-<text x="590.0" y="369" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">54 of 54</text>
-<text x="705" y="369" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">n/a</text>
-<text x="868" y="369" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">7.2 s</text>
-<text x="32" y="418" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Every answer ends with a line the script checks against a verified answer and look-alike decoys. No judge.</text>
-<text x="32" y="436" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Questions the model answered right with no tools at all were dropped before the runs (3 of 21).</text>
-<text x="32" y="454" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Typical run: 2 or 3 grep commands, then the answer. The agent never loaded a single MCP tool schema,</text>
-<text x="32" y="472" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">also in the setup whose rule tells it to use Semble for questions like these.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="498" viewBox="0 0 900 498" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif">
+<title id="title">Correct answers per setup when the agent has to use Serena or Semble</title>
+<desc id="desc">grep only: 54 of 54 correct; Serena only: 42 of 54 correct; Semble only: 44 of 54 correct; Serena + Semble: 40 of 54 correct; my plugin + hook: 51 of 54 correct.</desc>
+<rect x="0.5" y="0.5" width="899" height="497" rx="12" fill="#191919" stroke="rgba(255,255,255,0.10)"/>
+<line x1="196" y1="146" x2="196" y2="364" stroke="#474747"/>
+<line x1="426" y1="146" x2="426" y2="364" stroke="#303030" stroke-dasharray="3 3"/>
+<text x="32" y="44" font-size="18" font-weight="600" fill="#efefef" text-anchor="start">How well does the agent find code through Serena and Semble?</text>
+<text x="32" y="70" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">Correct answers, of 54: 18 hard questions x 3 runs about Saleor (4,378 Python files). Claude Code 2.1.337, claude-sonnet-5-5.</text>
+<text x="32" y="90" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">In the middle 3 rows the agent cannot use grep, find or any shell, so it has to go through the MCP tools.</text>
+<text x="196" y="132" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">correct</text>
+<text x="518" y="132" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">find</text>
+<text x="580" y="132" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">callers</text>
+<text x="642" y="132" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">chain</text>
+<text x="704" y="132" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">impact</text>
+<text x="788" y="132" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">MCP calls</text>
+<text x="868" y="132" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="end">median</text>
+<text x="182" y="159" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">grep only</text>
+<text x="182" y="175" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">Claude Code&#x27;s own tools</text>
+<path d="M196.0,151.0 H422.0 Q426.0,151.0 426.0,155.0 V171.0 Q426.0,175.0 422.0,175.0 H196.0 Z" fill="#338ced"><title>grep only: 54 of 54 correct</title></path>
+<text x="434.0" y="168" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">54</text>
+<text x="518" y="168" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">18/18</text>
+<text x="580" y="168" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="642" y="168" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="704" y="168" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="788" y="168" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">0</text>
+<text x="868" y="168" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">7 s</text>
+<text x="182" y="205" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Serena only</text>
+<text x="182" y="221" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">built-in search removed</text>
+<path d="M196.0,197.0 H370.9 Q374.9,197.0 374.9,201.0 V217.0 Q374.9,221.0 370.9,221.0 H196.0 Z" fill="#338ced"><title>Serena only: 42 of 54 correct</title></path>
+<text x="382.8888888888889" y="214" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">42</text>
+<text x="518" y="214" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">18/18</text>
+<text x="580" y="214" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">0/12</text>
+<text x="642" y="214" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="704" y="214" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="788" y="214" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">2.4</text>
+<text x="868" y="214" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">12 s</text>
+<text x="182" y="251" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Semble only</text>
+<text x="182" y="267" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">built-in search removed</text>
+<path d="M196.0,243.0 H379.4 Q383.4,243.0 383.4,247.0 V263.0 Q383.4,267.0 379.4,267.0 H196.0 Z" fill="#338ced"><title>Semble only: 44 of 54 correct</title></path>
+<text x="391.4074074074074" y="260" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">44</text>
+<text x="518" y="260" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">18/18</text>
+<text x="580" y="260" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">8/12</text>
+<text x="642" y="260" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="704" y="260" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">6/12</text>
+<text x="788" y="260" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">2.9</text>
+<text x="868" y="260" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">12 s</text>
+<text x="182" y="297" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Serena + Semble</text>
+<text x="182" y="313" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">built-in search removed</text>
+<path d="M196.0,289.0 H362.4 Q366.4,289.0 366.4,293.0 V309.0 Q366.4,313.0 362.4,313.0 H196.0 Z" fill="#338ced"><title>Serena + Semble: 40 of 54 correct</title></path>
+<text x="374.3703703703704" y="306" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">40</text>
+<text x="518" y="306" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">18/18</text>
+<text x="580" y="306" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">1/12</text>
+<text x="642" y="306" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="704" y="306" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">9/12</text>
+<text x="788" y="306" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">1.8</text>
+<text x="868" y="306" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">12 s</text>
+<text x="182" y="343" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">my plugin + hook</text>
+<text x="182" y="359" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">hook blocks grep and find</text>
+<path d="M196.0,335.0 H409.2 Q413.2,335.0 413.2,339.0 V355.0 Q413.2,359.0 409.2,359.0 H196.0 Z" fill="#338ced"><title>my plugin + hook: 51 of 54 correct</title></path>
+<text x="421.22222222222223" y="352" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">51</text>
+<text x="518" y="352" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">18/18</text>
+<text x="580" y="352" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">9/12</text>
+<text x="642" y="352" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="704" y="352" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">12/12</text>
+<text x="788" y="352" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">1.1</text>
+<text x="868" y="352" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">11 s</text>
+<text x="32" y="400" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Serena only: 12 of 12 wrong answers had the right call sites, each one line too early. Serena counts lines from 0.</text>
+<text x="32" y="418" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Plugin + hook: the agent got past the hook with its MCP_FALLBACK=1 escape in 25 of 54 runs.</text>
+<text x="32" y="436" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">MCP calls: Serena and Semble calls per run, on average. Bold: below the maximum.</text>
+<text x="32" y="454" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">When the agent could choose (4 more setups with the tools available, 216 runs), it called them in 0 runs and got 216 of 216 right with grep.</text>
+<text x="32" y="472" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Every answer ends with a line a script checks against a verified answer and look-alike decoys. No judge.</text>
 </svg>

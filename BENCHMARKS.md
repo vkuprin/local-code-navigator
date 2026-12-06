@@ -6,7 +6,7 @@ This is my own plugin, measured by me.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/nav-dark.svg">
-  <img alt="Correct answers per setup: 54 of 54 in all 5 setups. No run used Serena or Semble." src="docs/nav-light.svg">
+  <img alt="Correct answers of 54: grep only 54, Serena only 42, Semble only 44, Serena + Semble 40, my plugin with its hook 51." src="docs/nav-light.svg">
 </picture>
 
 | | |
@@ -16,21 +16,49 @@ This is my own plugin, measured by me.
 | Runner | Harbor 0.28.0, one Docker container per run, 4 at a time |
 | Agent | Claude Code 2.1.337, `claude-sonnet-5-5` |
 | Servers | Serena 2.1.0 with `--agent-interface tools` and the plugin's context, Semble 0.9.0. Both indexes built into the image, so they start warm |
-| Runs | 18 questions, 5 setups, 3 runs each: 270 runs, 0 errors |
-| Cost | 6.95 USD, as Claude Code estimates it at list prices. It ran on a subscription |
+| Runs | 18 questions, 9 setups, 3 runs each: 486 runs, 0 errors |
+| Cost | 18.32 USD, as Claude Code estimates it at list prices. It ran on a subscription |
 
-### The setups
+### The main result: the agent has to use the tools
 
-| setup | MCP servers |
-|---|---|
-| my plugin | Serena + Semble, with the plugin's routing rule added to the system prompt |
-| both | Serena + Semble, no rule |
-| Serena only | Serena |
-| Semble only | Semble |
-| none | Claude Code's own tools |
+In 3 setups the agent has no Bash, Grep or Glob, only Read and the MCP tools, so it has to
+find code through Serena, Semble or both. A fourth runs the plugin as shipped with its hook
+in block mode, which refuses grep, rg, find and fd and points the agent to Serena and Semble.
 
-Every setup has the same built-in tools: Claude Code's defaults, without subagents and web
-tools.
+| setup | correct | discovery | callers | chains | impact | MCP calls per run | tool calls | median time | input tokens per run |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| grep only | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 | 2.5 | 7 s | 56,635 |
+| Serena only | 42 of 54 | 18 of 18 | 0 of 12 | 12 of 12 | 12 of 12 | 2.4 | 3.5 | 12 s | 93,494 |
+| Semble only | 44 of 54 | 18 of 18 | 8 of 12 | 12 of 12 | 6 of 12 | 2.9 | 6.8 | 12 s | 148,330 |
+| Serena + Semble | 40 of 54 | 18 of 18 | 1 of 12 | 12 of 12 | 9 of 12 | 1.8 | 2.8 | 12 s | 83,696 |
+| my plugin + hook | 51 of 54 | 18 of 18 | 9 of 12 | 12 of 12 | 12 of 12 | 1.1 | 3.4 | 11 s | 96,149 |
+
+### Why the tools lost
+
+Every failed run was checked by script against its expected answer.
+
+- **Serena counts lines from 0.** All 12 failed Serena-only runs, 11 of 14 failed
+  Serena + Semble runs and all 3 failed plugin + hook runs listed the right call sites, each
+  one line too early. Serena's `find_referencing_symbols` reports 0-based lines, and the agent
+  copied them. Serena found the real callers every time; the numbers were off.
+- **Semble finds similar code, not every caller.** On "what must change" questions it missed
+  the callers in `random_data.py` that import the function as `base_generate_fake_address`,
+  and the one direct call of `trigger_webhooks_async` among 75 calls of a same-named wrapper
+  method. On 4 "every caller" runs it missed call sites entirely.
+- **The hook is easy to get past.** It blocked a command in all 54 runs and tells the agent
+  about `MCP_FALLBACK=1`. The agent used that escape in 25 of 54 runs. That is why plugin +
+  hook did better than the forced setups: half the time it was grep again.
+- **The tools cost more.** Semble only used 2.6x the input tokens of grep only, and 2.7
+  times as many tool calls. Every forced setup took longer.
+
+All 4 setups got every discovery and chain question right, the same as grep.
+
+### When the agent may choose
+
+4 more setups had the tools next to Claude Code's own: the plugin with its rule, both
+servers, Serena only, Semble only, 54 runs each. All 216 runs were correct, and the agent
+called Serena or Semble 0 times. It never even loaded their schemas, also when the plugin's
+rule told it to use Semble. A typical run was 2 or 3 grep commands and about 7 seconds.
 
 ### The questions
 
@@ -39,52 +67,27 @@ answer was found:
 
 - 6 discovery: code described in words that are not in it. A script checks that no content
   word of the question is in the target's name or docstring.
-- 4 references: every real call site outside tests, with functions of the same name around.
+- 4 callers: every real call site outside tests, with functions of the same name around.
 - 4 chains: the last function on a path of 3 or more calls across 3 or more files.
 - 4 impact: every function that must change if a given function gets a new parameter,
   including callers that import it under another name.
 
-Before the runs, every expected answer and every decoy was checked against the code
-(`bench/check_nav_cases.py`). Then each question was asked once with no tools at all
+Before any run, every expected answer and decoy was checked against the code
+(`bench/check_nav_cases.py`), and each question was asked once with no tools
 (`bench/closed_book.py`). The model answered 3 of the first 21 correctly from memory, so
-those 3 were dropped and replaced before any run.
-
-Each answer ends with an `ANSWER:` line. A run is correct when that line has every expected
-item and none of the decoys (`bench/score_nav.py`). No LLM judge.
-
-### The result
-
-| setup | correct | discovery | references | chains | impact | used Serena or Semble | tool calls | median time |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| my plugin | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 of 54 | 2.5 | 7.3 s |
-| both | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 of 54 | 2.4 | 7.1 s |
-| Serena only | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 of 54 | 2.6 | 7.4 s |
-| Semble only | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 of 54 | 2.5 | 7.5 s |
-| none | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | | 2.5 | 7.2 s |
-
-### What the agent did
-
-- It never used the tools. In 216 runs that had Serena, Semble or both, it called neither.
-  It did not even load their schemas: the tool that loads an MCP tool's schema was called 0
-  times in 270 runs.
-- The routing rule did not change that. It tells the agent to use Semble when it does not
-  know the name, and the agent still used grep.
-- It found everything with 2 or 3 shell commands. For an impact question it ran
-  one grep without word boundaries, which also caught the caller that imports the function
-  under another name, then used awk to find the function around each hit. For a discovery
-  question it guessed the right corner of the code from the description (for example
-  `lru|max.*1000` in `graphql/`) and read one file.
-- Every run had both servers connected at the start, except 3 where one was still
-  connecting. The tools were there, with their names in front of the agent.
+those 3 were dropped and replaced. Each answer ends with an `ANSWER:` line, and a run is
+correct when that line has every expected item and none of the decoys
+(`bench/score_nav.py`). No LLM judge.
 
 ### What this does not show
 
-- Whether the tools would help if the agent used them. It never did, so this measures the
-  tools as an agent uses them today, not the tools themselves.
-- Harder tasks. To have one checkable answer, a question has to describe its target
-  precisely, and that detail also helps grep. Long tasks, like a refactor across many
-  files, might change this. Not measured.
-- Other agents and models. One agent, one model, 3 runs per question.
+- Line numbers decide the "callers" questions. If you only need to know which functions call
+  something, Serena's answers were right; read the 0 of 12 with that in mind.
+- One agent, one model, 3 runs per question. Longer tasks, like a refactor across many files,
+  might change the picture. Not measured.
+- The forced setups keep Read. Without it the agent could not open a file at all.
+- The plugin's context leaves out Serena's own text search and file listing, because the
+  client normally has them. In the forced setups that leaves Serena with its symbol tools only.
 
 ### Reproducing the navigation run
 
@@ -92,16 +95,16 @@ item and none of the decoys (`bench/score_nav.py`). No LLM judge.
 git clone https://github.com/saleor/saleor.git
 bench/build_nav_image.sh saleor f2f4d44476e0237916c37ff3cffcda2e8b87af8e   # two images, warm indexes
 uv run --script bench/make_tasks.py --set nav
-for s in both-rule both serena semble none; do
+for s in none serena-forced semble-forced both-forced both-hook both-rule both serena semble; do
   HARBOR_TELEMETRY=0 harbor run -c bench/jobs-nav/$s.yaml --env-file <file with CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY>
 done
 uv run --script bench/score_nav.py        # writes evals/results/2026-12-nav/
 python3 bench/chart_nav.py                # redraws docs/nav-*.svg
 ```
 
-The 5 discovery replacements ran right after the first 13 questions, as `-extra` jobs with
-the same configuration. Scored results, including the closed-book answers:
-[`evals/results/2026-12-nav/`](evals/results/2026-12-nav/).
+The 5 discovery replacements ran right after the first 13 questions in the free-choice
+setups, as `-extra` jobs with the same configuration. Scored results, including the
+closed-book answers: [`evals/results/2026-12-nav/`](evals/results/2026-12-nav/).
 
 ## Earlier: token cost on easy questions
 

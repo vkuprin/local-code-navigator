@@ -7,47 +7,52 @@ rule that tells the agent when to use them, and when not to.
 
 It is my plugin. The question I care about: does it help an agent find the right code in a
 big project, and is the pair better than each tool alone? I measured it. In my setup the
-answer is no, and the reason is simple: the agent does not use the tools.
+answer is no. With grep the agent found everything. Made to work through Serena or Semble,
+it found less.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/nav-dark.svg">
-  <img alt="Correct answers per setup on 18 hard navigation questions, 54 runs each: my plugin 54, both 54, Serena only 54, Semble only 54, none 54. No run used Serena or Semble." src="docs/nav-light.svg">
+  <img alt="Correct answers of 54: grep only 54, Serena only 42, Semble only 44, Serena + Semble 40, my plugin with its hook 51." src="docs/nav-light.svg">
 </picture>
 
 ## What I measured
 
-5 setups answered the same 18 questions about [Saleor](https://github.com/saleor/saleor),
-a public Python codebase with 4,378 files, 3 times each:
+18 hard questions about [Saleor](https://github.com/saleor/saleor), a public Python codebase
+with 4,378 files, 3 runs each, so 54 runs per setup:
 
-| setup | MCP servers |
-|---|---|
-| my plugin | Serena + Semble, with the plugin's routing rule |
-| both | Serena + Semble, no rule |
-| Serena only | Serena |
-| Semble only | Semble |
-| none | Claude Code's own tools |
+| setup | correct | what the agent has |
+|---|---:|---|
+| grep only | 54 of 54 | Claude Code's own tools |
+| Serena only | 42 of 54 | Serena; Bash, Grep and Glob removed |
+| Semble only | 44 of 54 | Semble; Bash, Grep and Glob removed |
+| Serena + Semble | 40 of 54 | both; Bash, Grep and Glob removed |
+| my plugin + hook | 51 of 54 | both, the routing rule, and the plugin's hook blocking grep and find |
 
 The questions are the hard kind: code described in words that are not in it, every real
 caller of a function with look-alikes around, a call chain across several files, and what
-breaks if a function changes. Every question has one checked answer, and a script checks
-each answer against it and against look-alike decoys. Questions the model could answer with
-no tools at all were dropped before the runs, 3 of 21.
+breaks if a function changes. A script checks every answer against a verified answer and
+look-alike decoys. Questions the model could answer with no tools were dropped first.
 
-- Every setup got 54 of 54 right.
-- No run called Serena or Semble. The agent never even loaded their tool schemas, also in
-  the setup whose rule tells it to use Semble for exactly these questions.
-- A typical run was 2 or 3 grep commands and about 7 seconds, in every setup.
+Why the tools lost:
 
-So with Claude Code 2.1.337 and `claude-sonnet-5-5`, these tools did not change what the
-agent found, because it never reached for them. Full protocol, results and limits:
-[BENCHMARKS.md](BENCHMARKS.md).
+- **Serena counts lines from 0.** Every wrong Serena-only answer had the right call sites,
+  each one line too early. Serena finds the real callers; the agent copies its line numbers.
+- **Semble finds similar code, not every caller.** On "what must change" questions it missed
+  the callers that import the function under another name, and the one direct call hidden
+  among 75 calls of a same-named wrapper.
+- **The hook is easy to get past.** It points the agent to `MCP_FALLBACK=1`, and the agent
+  used it in 25 of 54 runs to run grep anyway.
+
+And when the agent may choose, it does not choose them: in 216 more runs with the tools
+available next to grep, it called Serena or Semble 0 times and got every answer right.
+
+Full protocol, results and limits: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Should you install it
 
-Not to make the agent find code better: in my runs it found everything without the plugin,
-and ignored the plugin when it was there. It can still make sense if you want to call Serena
-or Semble yourself, or if your agent and model behave differently from mine. Measure it on
-your own code first, the harness is below.
+Not to make the agent find code better: grep alone did better in my runs. If you use
+Serena, add 1 to every line number it gives you. Measure it on your own code first, the
+harness is below.
 
 ## Install
 
