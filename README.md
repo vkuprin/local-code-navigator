@@ -6,57 +6,63 @@ A plugin for Claude Code and Codex. It adds two MCP servers for code navigation:
 rule that tells the agent when to use them, and when not to.
 
 It is my plugin. The question I care about: does it help an agent find the right code in a
-big project, and is the pair better than each tool alone? On my 18 hard questions grep
-alone was right every time, so this set can show where the tools hurt, not where they
-help. And it shows two things: Serena finds the right code but gives line numbers one too
-low, and Semble misses code.
+big project, and is the pair better than each tool alone? I measured it on two codebases,
+and the short answer is no. With grep alone the agent found the right code almost every
+time. Serena found as much, but gave every line number one too low. Semble found less. And
+when the agent could choose, it almost never picked them.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/nav-dark.svg">
-  <img alt="Right code found, of 54: grep only 54, Serena symbol tools only 54, Semble 44, Serena + Semble 51, my plugin with its hook 54. Exact line on caller questions: 12, 0, 8, 1 and 9 of 12." src="docs/nav-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ts-dark.svg">
+  <img alt="TypeScript set, right code found of 45: grep only 44, Serena 45, Serena full 44, Semble 27, Serena + Semble 45, my plugin with free choice 43." src="docs/ts-light.svg">
 </picture>
 
 ## What I measured
 
-18 hard questions about [Saleor](https://github.com/saleor/saleor), a public Python codebase
-with 4,378 files, 3 runs each, so 54 runs per setup. In 3 setups the agent has no Bash, Grep
-or Glob, so it has to find code through the MCP tools.
+**A hard TypeScript set.** 15 questions about [Outline](https://github.com/outline/outline)
+(2,494 TypeScript files), built so a careful grep is likely to get them wrong: calls of one
+method among many methods with the same name, uses through renamed imports and re-exports,
+indirect subclasses, overrides. The answers come from the TypeScript compiler itself.
 
-| setup | right code found | exact line, caller questions | what the agent has |
-|---|---:|---:|---|
-| grep only | 54 of 54 | 12 of 12 | Claude Code's own tools |
-| Serena, symbol tools only | 54 of 54 | 0 of 12 | Serena with the plugin's context (no text search, no file list); no Bash, Grep, Glob |
-| Semble | 44 of 54 | 8 of 12 | Semble; no Bash, Grep, Glob |
-| Serena + Semble | 51 of 54 | 1 of 12 | both; no Bash, Grep, Glob |
-| my plugin + hook | 54 of 54 | 9 of 12 | both, the routing rule, and the plugin's hook blocking grep and find |
+**An easier Python set.** 18 questions about [Saleor](https://github.com/saleor/saleor)
+(4,378 Python files): code described in words that are not in it, every real caller, call
+chains, and what must change when a function changes.
 
-"Right code found" counts a call site when its line number is off by 1. "Exact line" counts
-caller answers where every line number is exact. The questions: code described in words
-that are not in it, every real caller with look-alikes around, call chains across files,
-and what must change when a function changes. A script checks every answer against a
-verified answer and look-alike decoys. Questions the model could answer with no tools were
-dropped first.
+3 runs per question. In the "no grep" setups the agent has no Bash, Grep or Glob, so it has
+to find code through the MCP tools.
+
+| setup | TypeScript, found of 45 | exact | Python, found of 54 | exact |
+|---|---:|---:|---:|---:|
+| grep only | 44 | 43 | 54 | 54 |
+| Serena, symbol tools, no grep | 45 | 22 | 54 | 42 |
+| Serena with its own search, no grep | 44 | 27 | | |
+| Semble, no grep | 27 | 27 | 44 | 44 |
+| Serena + Semble, no grep | 45 | 21 | 51 | 40 |
+| my plugin, free choice | 43 | 41 | 54 | 54 |
+
+"Found" counts a site when its line number is off by 1. "Exact" needs every line exact. A
+script checks every answer against a verified answer and look-alike decoys. Questions the
+model could answer with no tools were dropped first.
 
 What the failed runs show:
 
-- **Serena finds the right callers, with the wrong line numbers.** It counts lines from 0,
-  and the agent copied the numbers: all 12 of its caller answers named the right sites, each
-  one line early.
-- **Semble misses code.** On "what must change" questions it missed the callers that import
-  the function under another name, and the one direct call hidden among 75 calls of a
-  same-named wrapper.
-- **The hook is easy to get past.** It points the agent to `MCP_FALLBACK=1`, and the agent
-  used it in 25 of 54 runs to run grep anyway.
-
-And when the agent may choose, it does not choose them: in 216 more runs with the tools next
-to grep, it called Serena or Semble 0 times and got every answer right.
+- **Serena finds the right code, with the wrong line numbers.** It counts lines from 0, and
+  the agent copies the numbers. All 35 runs of Serena with symbol tools that missed the exact
+  line (12 Python, 23 TypeScript) named the right sites, each one line early. Serena with its
+  own search also missed one site once. If you use it, add 1.
+- **Semble finds similar code, not every use.** It missed real call sites, uses through
+  renamed imports, and overriding methods. On TypeScript it took 26 s and about 256,000
+  input tokens per run, against 8 s and 54,000 for grep.
+- **Grep missed once.** One TypeScript run left out one call site, out of 45.
+- **The agent does not choose them.** With the tools next to grep it called them in 1 of 45
+  TypeScript runs and 0 of 216 Python runs. With every tool schema loaded up front instead
+  of on demand: 4 of 45 and 7 of 216, at about 2.2 to 2.4x the input tokens.
 
 Full protocol, results and limits: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Should you install it
 
-Not to find more code: on these questions grep found everything. If you use Serena, add 1 to
-every line number it gives you. Measure it on your own code first, the harness is below.
+Not to find more code: grep found almost everything, and Serena found the same code with
+off-by-one line numbers. Measure it on your own code first, the harness is below.
 
 ## Install
 

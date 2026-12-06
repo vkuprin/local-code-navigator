@@ -1,8 +1,81 @@
 # Benchmarks
 
-This is my own plugin, measured by me.
+This is my own plugin, measured by me. Two codebases: a TypeScript set built to trip up grep,
+and a Python set where grep turned out to be enough.
 
-## Navigation: does the agent find the right code?
+## TypeScript: a set built to trip up grep
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ts-dark.svg">
+  <img alt="TypeScript set, right code found of 45: grep only 44, Serena 45, Serena full 44, Semble 27, Serena + Semble 45, my plugin with free choice 43." src="docs/ts-light.svg">
+</picture>
+
+The Python set below hit a ceiling: grep was right on every question. This set was built so a
+careful grep is likely to get the answer wrong, on a codebase where a language server has full
+type information.
+
+| | |
+|---|---|
+| Date | 2026-12-06 and 07 |
+| Codebase | [Outline](https://github.com/outline/outline) at commit `410f9d2ce2b192a2d84970ffff596357eb70f064`: `app/`, `server/`, `shared/`, `plugins/`, 2,494 TypeScript files, path aliases `@server/*`, `@shared/*`, `~/*`. Public |
+| Ground truth | the TypeScript compiler 5.9.3 (`findReferences`, `getImplementationAtPosition`, through [`bench/tsrefs/`](bench/tsrefs/)), checked by reading and grep |
+| Questions | 15 in [`evals/cases-outline.yaml`](evals/cases-outline.yaml): 5 callers of one method among many same-named methods, 3 uses through renamed imports and re-exports, 3 all direct and indirect subclasses, 2 overriding methods, 2 discovery. The closed-book filter dropped 1 of 16 |
+| Runs | 7 setups x 15 questions x 3 runs = 315, 0 errors in the counted runs. 17.03 USD estimated |
+
+| setup | found | exact | discovery | callers | aliases | subclasses | overrides | MCP calls per run | median | input tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| grep only | 44 of 45 | 43 | 6 of 6 | 14 of 15 | 9 of 9 | 9 of 9 | 6 of 6 | 0 | 8 s | 53,940 |
+| Serena, symbol tools, no grep | 45 of 45 | 22 | 6 of 6 | 15 of 15 | 9 of 9 | 9 of 9 | 6 of 6 | 2.4 | 14 s | 81,666 |
+| Serena with its own search, no grep | 44 of 45 | 27 | 6 of 6 | 15 of 15 | 8 of 9 | 9 of 9 | 6 of 6 | 2.4 | 12 s | 74,774 |
+| Semble, no grep | 27 of 45 | 27 | 6 of 6 | 5 of 15 | 4 of 9 | 9 of 9 | 3 of 6 | 5.5 | 26 s | 255,626 |
+| Serena + Semble, no grep | 45 of 45 | 21 | 6 of 6 | 15 of 15 | 9 of 9 | 9 of 9 | 6 of 6 | 2.3 | 14 s | 74,329 |
+| my plugin, free choice | 43 of 45 | 41 | 6 of 6 | 15 of 15 | 8 of 9 | 9 of 9 | 5 of 6 | 0.0 | 8 s | 55,733 |
+| my plugin, free choice, schemas up front | 45 of 45 | 45 | 6 of 6 | 15 of 15 | 9 of 9 | 9 of 9 | 6 of 6 | 0.1 | 8 s | 132,896 |
+
+"Serena with its own search" runs Serena with a benchmark context
+([`bench/contexts/serena-full.yml`](bench/contexts/serena-full.yml)) that keeps its text
+search, file search and listing, and removes only its shell and file creation.
+
+### Why
+
+Every failed run was classified by script against its expected answer.
+
+- **Serena: the right sites, every line one too low.** All 23 runs of Serena with symbol tools
+  and all 24 of Serena + Semble that missed the exact line named the right sites one line
+  early. Serena with its own search: 17 the same way, and 1 run that missed a site.
+- **Semble missed things.** 18 failures: real call sites, uses through renamed imports, and
+  overriding methods, all left out of the answer.
+- **Grep missed once.** One run left out one call of `ProsemirrorHelper.toPlainText`, which a
+  same-named app class makes easy to confuse. Another run got a line number wrong by 1.
+- **The agent rarely chooses the tools.** Free choice: 1 of 45 runs called one (Serena, and
+  that answer came back one line early). With every schema loaded up front: 4 of 45 runs,
+  all answers right, at 2.4x the input tokens.
+
+### What this does not show
+
+- Where tools beat grep by much. Even on questions built against it, grep found the right
+  code in 44 of 45 runs. Serena with symbol tools found it in 45 of 45: one run apart.
+- 3 runs per question, one model, one agent. The free-choice runs with schemas up front were
+  rerun after a rate limit on my subscription stopped 36 of the first 45 (kept aside, not
+  counted).
+- The ground truth comes from the compiler without `node_modules`, so library types are
+  unresolved. Questions where that dropped real uses were left out when the cases were written.
+
+### Reproducing the TypeScript run
+
+```bash
+git clone https://github.com/outline/outline.git
+docker build -t lcn-tsrefs:5.9.3 bench/tsrefs                 # ground-truth helper
+bench/build_ts_image.sh outline 410f9d2ce2b192a2d84970ffff596357eb70f064
+uv run --script bench/make_tasks.py --set ts
+for s in none serena-forced serena-full-forced semble-forced both-forced both-rule both-rule-eager; do
+  HARBOR_TELEMETRY=0 harbor run -c bench/jobs-ts/$s.yaml --env-file <credential file>
+done
+uv run --script bench/score_nav.py --prefix lcn-ts- --cases evals/cases-outline.yaml --out evals/results/2026-12-ts
+python3 bench/chart_ts.py
+```
+
+## Python: Saleor
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/nav-dark.svg">
@@ -71,6 +144,12 @@ Every failed run was checked by script against its expected answer.
 servers, Serena only, Semble only, 54 runs each. All 216 runs were correct, and the agent
 called Serena or Semble 0 times. It never even loaded their schemas, also when the plugin's
 rule told it to use Semble. A typical run was 2 or 3 grep commands and about 7 seconds.
+
+Is that because Claude Code loads MCP tool schemas only on demand? The same 4 setups were run
+again with `ENABLE_TOOL_SEARCH=false`, so every schema is in the prompt from the start. 216
+runs, all correct. The agent called a tool in 7 of them, all Semble, Serena never, and runs
+cost about 2.2x the input tokens (129,000 against 59,000 on average). So deferred loading is
+not why it picks grep.
 
 ### The questions
 

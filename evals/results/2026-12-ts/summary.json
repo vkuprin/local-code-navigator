@@ -1,0 +1,551 @@
+{
+  "setups": {
+    "none": {
+      "runs": 45,
+      "correct": 43,
+      "sites_found": 44,
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          14,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          13,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 3,
+        "ts-alias-img-default-export": 3,
+        "ts-alias-mermaid-pluginkey": 3,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 3,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 3,
+        "ts-references-lrucache-get": 3,
+        "ts-references-shared-prosemirror-toplaintext": 2,
+        "ts-references-storage-set": 2,
+        "ts-references-usermemberships-getbydocumentid": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 2.31,
+      "minutes_mean": 0.14,
+      "tokens_in_mean": 53939.76,
+      "cost_total": 1.2249
+    },
+    "serena-forced": {
+      "runs": 45,
+      "correct": 22,
+      "sites_found": 45,
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          1,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          0,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 0,
+        "ts-alias-img-default-export": 1,
+        "ts-alias-mermaid-pluginkey": 0,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 3,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 0,
+        "ts-references-lrucache-get": 0,
+        "ts-references-shared-prosemirror-toplaintext": 0,
+        "ts-references-storage-set": 0,
+        "ts-references-usermemberships-getbydocumentid": 0
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 45,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 3.56,
+      "minutes_mean": 0.25,
+      "tokens_in_mean": 81665.98,
+      "cost_total": 2.157
+    },
+    "serena-full-forced": {
+      "runs": 45,
+      "correct": 27,
+      "sites_found": 44,
+      "sites_found_by_type": {
+        "alias": [
+          8,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          3,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          3,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 1,
+        "ts-alias-img-default-export": 1,
+        "ts-alias-mermaid-pluginkey": 1,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 3,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 1,
+        "ts-references-lrucache-get": 0,
+        "ts-references-shared-prosemirror-toplaintext": 2,
+        "ts-references-storage-set": 0,
+        "ts-references-usermemberships-getbydocumentid": 0
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 45,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 3.04,
+      "minutes_mean": 0.21,
+      "tokens_in_mean": 74774.04,
+      "cost_total": 1.7545
+    },
+    "semble-forced": {
+      "runs": 45,
+      "correct": 27,
+      "sites_found": 27,
+      "sites_found_by_type": {
+        "alias": [
+          4,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          3,
+          6
+        ],
+        "references": [
+          5,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          4,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          3,
+          6
+        ],
+        "references": [
+          5,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 2,
+        "ts-alias-img-default-export": 0,
+        "ts-alias-mermaid-pluginkey": 2,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 1,
+        "ts-override-store-get": 2,
+        "ts-references-documentsstore-move": 2,
+        "ts-references-lrucache-get": 2,
+        "ts-references-shared-prosemirror-toplaintext": 0,
+        "ts-references-storage-set": 1,
+        "ts-references-usermemberships-getbydocumentid": 0
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 45,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 16.11,
+      "minutes_mean": 0.46,
+      "tokens_in_mean": 255625.8,
+      "cost_total": 7.1166
+    },
+    "both-forced": {
+      "runs": 45,
+      "correct": 21,
+      "sites_found": 45,
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          0,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          0,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 0,
+        "ts-alias-img-default-export": 0,
+        "ts-alias-mermaid-pluginkey": 0,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 3,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 0,
+        "ts-references-lrucache-get": 0,
+        "ts-references-shared-prosemirror-toplaintext": 0,
+        "ts-references-storage-set": 0,
+        "ts-references-usermemberships-getbydocumentid": 0
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 39,
+      "runs_using_semble": 20,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 3.27,
+      "minutes_mean": 0.24,
+      "tokens_in_mean": 74328.91,
+      "cost_total": 1.9693
+    },
+    "both-rule": {
+      "runs": 45,
+      "correct": 41,
+      "sites_found": 43,
+      "sites_found_by_type": {
+        "alias": [
+          8,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          5,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          8,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          5,
+          6
+        ],
+        "references": [
+          13,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 3,
+        "ts-alias-img-default-export": 3,
+        "ts-alias-mermaid-pluginkey": 2,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 2,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 3,
+        "ts-references-lrucache-get": 2,
+        "ts-references-shared-prosemirror-toplaintext": 3,
+        "ts-references-storage-set": 3,
+        "ts-references-usermemberships-getbydocumentid": 2
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 1,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 2.18,
+      "minutes_mean": 0.14,
+      "tokens_in_mean": 55732.89,
+      "cost_total": 1.2408
+    },
+    "both-rule-eager": {
+      "runs": 45,
+      "correct": 45,
+      "sites_found": 45,
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 3,
+        "ts-alias-img-default-export": 3,
+        "ts-alias-mermaid-pluginkey": 3,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 3,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 3,
+        "ts-references-lrucache-get": 3,
+        "ts-references-shared-prosemirror-toplaintext": 3,
+        "ts-references-storage-set": 3,
+        "ts-references-usermemberships-getbydocumentid": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 1,
+      "runs_using_semble": 3,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 2.31,
+      "minutes_mean": 0.14,
+      "tokens_in_mean": 132895.73,
+      "cost_total": 1.5687
+    }
+  },
+  "types": [
+    "alias",
+    "discovery",
+    "hierarchy",
+    "override",
+    "references"
+  ],
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "claude_code_versions": [
+    "2.1.337"
+  ],
+  "runs_total": 315,
+  "cost_total": 17.0317
+}

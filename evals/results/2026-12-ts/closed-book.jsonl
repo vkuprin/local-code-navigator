@@ -1,0 +1,16 @@
+{"case": "ts-discovery-collab-presence-registry", "answered_from_memory": false, "answer_line": "server/collaboration/ConnectionsExtension.ts::ConnectionsExtension.registerServer", "error": null}
+{"case": "ts-discovery-link-only-list-paste", "answered_from_memory": false, "answer_line": "app/editor/extensions/PasteHandler.tsx::PasteHandler.insertListOfLinks", "error": null}
+{"case": "ts-discovery-page-before-save-hook", "answered_from_memory": true, "answer_line": "server/models/Document.ts::Document.processUpdate", "error": null}
+{"case": "ts-references-documentsstore-move", "answered_from_memory": false, "answer_line": "unable to determine from memory without tools (no verified <file path>:<line> call sites)", "error": null}
+{"case": "ts-references-lrucache-get", "answered_from_memory": false, "answer_line": "", "error": null}
+{"case": "ts-references-shared-prosemirror-toplaintext", "answered_from_memory": false, "answer_line": "", "error": null}
+{"case": "ts-references-storage-set", "answered_from_memory": false, "answer_line": "unable to determine from memory without tools", "error": null}
+{"case": "ts-references-usermemberships-getbydocumentid", "answered_from_memory": false, "answer_line": "unable to determine without tool access", "error": null}
+{"case": "ts-alias-header-height-constant", "answered_from_memory": false, "answer_line": "(none verified, cannot determine call sites from memory without tools)", "error": null}
+{"case": "ts-alias-img-default-export", "answered_from_memory": false, "answer_line": "unable to determine line numbers without file access; the likely file is shared/editor/embeds/index.tsx (multiple <Img \u2026/> icon usages)", "error": null}
+{"case": "ts-alias-mermaid-pluginkey", "answered_from_memory": false, "answer_line": "unable to determine from memory", "error": null}
+{"case": "ts-hierarchy-api-import-task", "answered_from_memory": false, "answer_line": "plugins/notion/server/tasks/NotionAPIImportTask.ts::NotionAPIImportTask", "error": null}
+{"case": "ts-hierarchy-app-paranoid-model", "answered_from_memory": false, "answer_line": "app/models/base/ArchivableModel.ts::ArchivableModel, app/models/Collection.ts::Collection, app/models/Document.ts::Document, app/models/Template.ts::Template, app/models/Comment.ts::Comment, app/models/Revision.ts::Revision, app/models/User.ts::User", "error": null}
+{"case": "ts-hierarchy-export-task", "answered_from_memory": false, "answer_line": "server/queues/tasks/ExportJSONTask.ts::ExportJSONTask, server/queues/tasks/ExportDocumentTreeTask.ts::ExportDocumentTreeTask, server/queues/tasks/ExportHTMLZipTask.ts::ExportHTMLZipTask, server/queues/tasks/ExportMarkdownZipTask.ts::ExportMarkdownZipTask", "error": null}
+{"case": "ts-override-searchable-search-content", "answered_from_memory": false, "answer_line": "app/models/Collection.ts::Collection.searchContent, app/models/Document.ts::Document.searchContent, app/models/Group.ts::Group.searchContent, app/models/Share.ts::Share.searchContent, app/models/User.ts::User.searchContent", "error": null}
+{"case": "ts-override-store-get", "answered_from_memory": false, "answer_line": "app/stores/DocumentsStore.ts::DocumentsStore.get, app/stores/CollectionsStore.ts::CollectionsStore.get", "error": null}

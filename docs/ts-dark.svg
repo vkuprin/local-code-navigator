@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="562" viewBox="0 0 900 562" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif">
+<title id="title">Right code found per setup on the TypeScript set</title>
+<desc id="desc">grep only: 44 of 45 found; Serena: 45 of 45 found; Serena, full: 44 of 45 found; Semble: 27 of 45 found; Serena + Semble: 45 of 45 found; my plugin: 43 of 45 found.</desc>
+<rect x="0.5" y="0.5" width="899" height="561" rx="12" fill="#191919" stroke="rgba(255,255,255,0.10)"/>
+<line x1="196" y1="164" x2="196" y2="428" stroke="#474747"/>
+<line x1="346" y1="164" x2="346" y2="428" stroke="#303030" stroke-dasharray="3 3"/>
+<text x="32" y="44" font-size="18" font-weight="600" fill="#efefef" text-anchor="start">A harder set: TypeScript questions built to trip up grep</text>
+<text x="32" y="70" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">Right code found, of 45: 15 questions x 3 runs about Outline (2,494 TypeScript files). Claude Code 2.1.337, claude-sonnet-5-5.</text>
+<text x="32" y="90" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">Same-named methods, renamed imports and re-exports, indirect subclasses. Answers from the TypeScript compiler.</text>
+<text x="32" y="110" font-size="13" font-weight="400" fill="#9c9c9c" text-anchor="start">In rows 2 to 5 the agent has no grep, find or shell.</text>
+<text x="196" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">right code found</text>
+<text x="408" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">find</text>
+<text x="472" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">callers</text>
+<text x="536" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">exact line</text>
+<text x="600" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">aliases</text>
+<text x="664" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">subclasses</text>
+<text x="728" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">overrides</text>
+<text x="788" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="middle">MCP calls</text>
+<text x="868" y="150" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="end">median</text>
+<text x="182" y="177" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">grep only</text>
+<text x="182" y="193" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">Claude Code&#x27;s own tools</text>
+<path d="M196.0,169.0 H338.7 Q342.7,169.0 342.7,173.0 V189.0 Q342.7,193.0 338.7,193.0 H196.0 Z" fill="#338ced"><title>grep only: 44 of 45 correct</title></path>
+<text x="350.66666666666663" y="186" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">44</text>
+<text x="408" y="186" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="472" y="186" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">14/15</text>
+<text x="536" y="186" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">13/15</text>
+<text x="600" y="186" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="664" y="186" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="728" y="186" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="788" y="186" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">0</text>
+<text x="868" y="186" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">8 s</text>
+<text x="182" y="223" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Serena</text>
+<text x="182" y="239" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">symbol tools only, no grep</text>
+<path d="M196.0,215.0 H342.0 Q346.0,215.0 346.0,219.0 V235.0 Q346.0,239.0 342.0,239.0 H196.0 Z" fill="#338ced"><title>Serena: 45 of 45 correct</title></path>
+<text x="354.0" y="232" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">45</text>
+<text x="408" y="232" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="472" y="232" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">15/15</text>
+<text x="536" y="232" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">0/15</text>
+<text x="600" y="232" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="664" y="232" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="728" y="232" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="788" y="232" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">2.4</text>
+<text x="868" y="232" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">14 s</text>
+<text x="182" y="269" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Serena, full</text>
+<text x="182" y="285" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">its own search too, no grep</text>
+<path d="M196.0,261.0 H338.7 Q342.7,261.0 342.7,265.0 V281.0 Q342.7,285.0 338.7,285.0 H196.0 Z" fill="#338ced"><title>Serena, full: 44 of 45 correct</title></path>
+<text x="350.66666666666663" y="278" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">44</text>
+<text x="408" y="278" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="472" y="278" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">15/15</text>
+<text x="536" y="278" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">3/15</text>
+<text x="600" y="278" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">8/9</text>
+<text x="664" y="278" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="728" y="278" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="788" y="278" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">2.4</text>
+<text x="868" y="278" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">12 s</text>
+<text x="182" y="315" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Semble</text>
+<text x="182" y="331" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">no grep</text>
+<path d="M196.0,307.0 H282.0 Q286.0,307.0 286.0,311.0 V327.0 Q286.0,331.0 282.0,331.0 H196.0 Z" fill="#338ced"><title>Semble: 27 of 45 correct</title></path>
+<text x="294.0" y="324" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">27</text>
+<text x="408" y="324" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="472" y="324" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">5/15</text>
+<text x="536" y="324" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">5/15</text>
+<text x="600" y="324" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">4/9</text>
+<text x="664" y="324" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="728" y="324" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">3/6</text>
+<text x="788" y="324" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">5.5</text>
+<text x="868" y="324" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">26 s</text>
+<text x="182" y="361" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">Serena + Semble</text>
+<text x="182" y="377" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">no grep</text>
+<path d="M196.0,353.0 H342.0 Q346.0,353.0 346.0,357.0 V373.0 Q346.0,377.0 342.0,377.0 H196.0 Z" fill="#338ced"><title>Serena + Semble: 45 of 45 correct</title></path>
+<text x="354.0" y="370" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">45</text>
+<text x="408" y="370" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="472" y="370" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">15/15</text>
+<text x="536" y="370" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">0/15</text>
+<text x="600" y="370" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="664" y="370" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="728" y="370" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="788" y="370" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">2.3</text>
+<text x="868" y="370" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">14 s</text>
+<text x="182" y="407" font-size="13" font-weight="600" fill="#efefef" text-anchor="end">my plugin</text>
+<text x="182" y="423" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="end">free choice, grep available</text>
+<path d="M196.0,399.0 H335.3 Q339.3,399.0 339.3,403.0 V419.0 Q339.3,423.0 335.3,423.0 H196.0 Z" fill="#338ced"><title>my plugin: 43 of 45 correct</title></path>
+<text x="347.33333333333337" y="416" font-size="13" font-weight="600" fill="#efefef" text-anchor="start">43</text>
+<text x="408" y="416" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">6/6</text>
+<text x="472" y="416" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">15/15</text>
+<text x="536" y="416" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">13/15</text>
+<text x="600" y="416" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">8/9</text>
+<text x="664" y="416" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">9/9</text>
+<text x="728" y="416" font-size="13" font-weight="600" fill="#efefef" text-anchor="middle">5/6</text>
+<text x="788" y="416" font-size="13" font-weight="400" fill="#efefef" text-anchor="middle">0.0</text>
+<text x="868" y="416" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">8 s</text>
+<text x="32" y="464" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Serena found every site, but it counts lines from 0 and the agent copied the numbers: all 23 of its answers that missed the exact line were one line early.</text>
+<text x="32" y="482" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Semble missed real call sites, uses through renamed imports, and overriding methods.</text>
+<text x="32" y="500" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">My plugin, free choice: the agent called Serena or Semble in 1 of 45 runs. With all tool schemas loaded up front: 45 of 45 found, tools called in 4 runs.</text>
+<text x="32" y="518" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Found: the right sites, a line number off by 1 still counts. Exact line: callers questions with every line exact. MCP calls: per run.</text>
+<text x="32" y="536" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">A script checks every answer against a verified answer and look-alike decoys. No judge.</text>
+</svg>

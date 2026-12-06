@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Add the TypeScript benchmark: 15 questions about Outline built to trip up grep, ground truth
+  from the TypeScript compiler (`bench/tsrefs/`), 7 setups, 315 runs. Found of 45: grep 44,
+  Serena 45 (every line one too low), Serena with its own search 44, Semble 27. Results in
+  `evals/results/2026-12-ts/`, chart in the README.
+- Rerun the Python free-choice setups with every MCP schema loaded up front
+  (`ENABLE_TOOL_SEARCH=false`): tools called in 7 of 216 runs instead of 0.
+
 ## 2.0.0 - 2026-12-06
 
 Major version: Serena moves to 2.x with a different default interface, and the project is now
