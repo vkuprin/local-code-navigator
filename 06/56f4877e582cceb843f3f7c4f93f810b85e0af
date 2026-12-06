@@ -1,0 +1,265 @@
+bench/closed_book.py
+  s_7a857eff47c400::t_bd7b6aaba426d8 1-71
+  s_7a857eff47c400::t_1d6e01bd468d82 72-74
+bench/score_nav.py
+  s_7a857eff47c400::t_035fe159496f02 1-141
+  s_7a857eff47c400::t_24bd567c2ae5e8 142
+bench/check_nav_cases.py
+  s_7a857eff47c400::t_45358b489d6cf1 1-110
+.gitignore
+  s_7a857eff47c400::t_fbd0324ecc77d6 17
+bench/Dockerfile.nav
+  s_7a857eff47c400::t_17db16b9b7ded3 1-6
+bench/Dockerfile.nav-serena
+  s_7a857eff47c400::t_60a2f82edc102a 1-6
+bench/build_nav_image.sh
+  s_7a857eff47c400::t_8739ac0a0e376f 1-25
+bench/jobs-nav/both-rule.yaml
+  s_7a857eff47c400::t_97e9c9e73cf7a5 1-134
+bench/jobs-nav/both.yaml
+  s_7a857eff47c400::t_b91743767d27b5 1-63
+bench/jobs-nav/none.yaml
+  s_7a857eff47c400::t_fb16c6e9d7c0b2 1-33
+bench/jobs-nav/semble.yaml
+  s_7a857eff47c400::t_71558667336506 1-43
+bench/jobs-nav/serena.yaml
+  s_7a857eff47c400::t_9c90cc4db9b3c2 1-54
+bench/make_tasks.py
+  s_7a857eff47c400::t_44f6b39371aa94 16,173-242,246,248-250
+bench/tasks-nav/plain/nav-chain-async-webhook-jws/instruction.md
+  s_7a857eff47c400::t_de8be87ab245ed 1
+bench/tasks-nav/plain/nav-chain-async-webhook-jws/task.toml
+  s_7a857eff47c400::t_4ea69a7e9b13f9 1-15
+bench/tasks-nav/plain/nav-chain-async-webhook-jws/tests/test.sh
+  s_7a857eff47c400::t_6ac59b737c3bd2 1-4
+bench/tasks-nav/plain/nav-chain-capture-giftcard-code/instruction.md
+  s_7a857eff47c400::t_1f13e6420c5b77 1
+bench/tasks-nav/plain/nav-chain-capture-giftcard-code/task.toml
+  s_7a857eff47c400::t_9cc7559bc25f88 1-15
+bench/tasks-nav/plain/nav-chain-capture-giftcard-code/tests/test.sh
+  s_7a857eff47c400::t_1e36c893ddf89e 1-4
+bench/tasks-nav/plain/nav-chain-complete-channel-oos-sum/instruction.md
+  s_7a857eff47c400::t_095da96fc3d947 1
+bench/tasks-nav/plain/nav-chain-complete-channel-oos-sum/task.toml
+  s_7a857eff47c400::t_ae1484063c4df8 1-15
+bench/tasks-nav/plain/nav-chain-complete-channel-oos-sum/tests/test.sh
+  s_7a857eff47c400::t_ff4c7eee6f952a 1-4
+bench/tasks-nav/plain/nav-chain-lines-add-hold-split/instruction.md
+  s_7a857eff47c400::t_fe8b6084993e27 1
+bench/tasks-nav/plain/nav-chain-lines-add-hold-split/task.toml
+  s_7a857eff47c400::t_a16ccf14b5ec0f 1-15
+bench/tasks-nav/plain/nav-chain-lines-add-hold-split/tests/test.sh
+  s_7a857eff47c400::t_99154c4372a950 1-4
+bench/tasks-nav/plain/nav-discovery-bulk-leftover-specs/instruction.md
+  s_7a857eff47c400::t_33117331f44c08 1
+bench/tasks-nav/plain/nav-discovery-bulk-leftover-specs/task.toml
+  s_7a857eff47c400::t_5b0b488a8ba924 1-15
+bench/tasks-nav/plain/nav-discovery-bulk-leftover-specs/tests/test.sh
+  s_7a857eff47c400::t_7e65c2970ee95c 1-4
+bench/tasks-nav/plain/nav-discovery-card-hold-reset/instruction.md
+  s_7a857eff47c400::t_077783634e219a 1
+bench/tasks-nav/plain/nav-discovery-card-hold-reset/task.toml
+  s_7a857eff47c400::t_2e3137f2c5c218 1-15
+bench/tasks-nav/plain/nav-discovery-card-hold-reset/tests/test.sh
+  s_7a857eff47c400::t_688b426d944075 1-4
+bench/tasks-nav/plain/nav-discovery-japan-city-rules/instruction.md
+  s_7a857eff47c400::t_2c1629329fdda6 1
+bench/tasks-nav/plain/nav-discovery-japan-city-rules/task.toml
+  s_7a857eff47c400::t_1078f7c0246d56 1-15
+bench/tasks-nav/plain/nav-discovery-japan-city-rules/tests/test.sh
+  s_7a857eff47c400::t_03afed410ba1e5 1-4
+bench/tasks-nav/plain/nav-discovery-jsonb-operand-guard/instruction.md
+  s_7a857eff47c400::t_db5ea1277d33fc 1
+bench/tasks-nav/plain/nav-discovery-jsonb-operand-guard/task.toml
+  s_7a857eff47c400::t_ee5af4084b6da9 1-15
+bench/tasks-nav/plain/nav-discovery-jsonb-operand-guard/tests/test.sh
+  s_7a857eff47c400::t_e0ab9a1a46be67 1-4
+bench/tasks-nav/plain/nav-discovery-postcode-range-bounds/instruction.md
+  s_7a857eff47c400::t_3bae3e1970c0a4 1
+bench/tasks-nav/plain/nav-discovery-postcode-range-bounds/task.toml
+  s_7a857eff47c400::t_69b192f897fa62 1-15
+bench/tasks-nav/plain/nav-discovery-postcode-range-bounds/tests/test.sh
+  s_7a857eff47c400::t_277f2413351488 1-4
+bench/tasks-nav/plain/nav-discovery-query-doc-eviction/instruction.md
+  s_7a857eff47c400::t_09549c93ad232a 1
+bench/tasks-nav/plain/nav-discovery-query-doc-eviction/task.toml
+  s_7a857eff47c400::t_71e4d99e6f2599 1-15
+bench/tasks-nav/plain/nav-discovery-query-doc-eviction/tests/test.sh
+  s_7a857eff47c400::t_114349edbc44e8 1-4
+bench/tasks-nav/plain/nav-impact-generate-fake-address/instruction.md
+  s_7a857eff47c400::t_7dd825fec35c31 1
+bench/tasks-nav/plain/nav-impact-generate-fake-address/task.toml
+  s_7a857eff47c400::t_394beb78c5f3e4 1-15
+bench/tasks-nav/plain/nav-impact-generate-fake-address/tests/test.sh
+  s_7a857eff47c400::t_28b3b3ab05d1c7 1-4
+bench/tasks-nav/plain/nav-impact-shared-get-taxes/instruction.md
+  s_7a857eff47c400::t_d17c3678037727 1
+bench/tasks-nav/plain/nav-impact-shared-get-taxes/task.toml
+  s_7a857eff47c400::t_91e5ddb4105f85 1-15
+bench/tasks-nav/plain/nav-impact-shared-get-taxes/tests/test.sh
+  s_7a857eff47c400::t_59cd424c016c9b 1-4
+bench/tasks-nav/plain/nav-impact-trigger-webhooks-async/instruction.md
+  s_7a857eff47c400::t_42e118fe785c4e 1
+bench/tasks-nav/plain/nav-impact-trigger-webhooks-async/task.toml
+  s_7a857eff47c400::t_f0c8d4b82d87f3 1-15
+bench/tasks-nav/plain/nav-impact-trigger-webhooks-async/tests/test.sh
+  s_7a857eff47c400::t_fd33d9fbbd5add 1-4
+bench/tasks-nav/plain/nav-impact-webhook-otel-trace/instruction.md
+  s_7a857eff47c400::t_d892d021f01d05 1
+bench/tasks-nav/plain/nav-impact-webhook-otel-trace/task.toml
+  s_7a857eff47c400::t_2e25ae5bd385ce 1-15
+bench/tasks-nav/plain/nav-impact-webhook-otel-trace/tests/test.sh
+  s_7a857eff47c400::t_e56575523985be 1-4
+bench/tasks-nav/plain/nav-references-auth-get-user/instruction.md
+  s_7a857eff47c400::t_349239d9907c82 1
+bench/tasks-nav/plain/nav-references-auth-get-user/task.toml
+  s_7a857eff47c400::t_638c534c53efe7 1-15
+bench/tasks-nav/plain/nav-references-auth-get-user/tests/test.sh
+  s_7a857eff47c400::t_49b5199ebf9c37 1-4
+bench/tasks-nav/plain/nav-references-checkout-total/instruction.md
+  s_7a857eff47c400::t_6939945127cdaa 1
+bench/tasks-nav/plain/nav-references-checkout-total/task.toml
+  s_7a857eff47c400::t_942a9d126030aa 1-15
+bench/tasks-nav/plain/nav-references-checkout-total/tests/test.sh
+  s_7a857eff47c400::t_736b396c490e62 1-4
+bench/tasks-nav/plain/nav-references-order-is-shipping-required/instruction.md
+  s_7a857eff47c400::t_e3badeedc90e61 1
+bench/tasks-nav/plain/nav-references-order-is-shipping-required/task.toml
+  s_7a857eff47c400::t_4227c0c2a64ff2 1-15
+bench/tasks-nav/plain/nav-references-order-is-shipping-required/tests/test.sh
+  s_7a857eff47c400::t_0675d3beb3c859 1-4
+bench/tasks-nav/plain/nav-references-product-clean-weight/instruction.md
+  s_7a857eff47c400::t_e5a322f3122cc3 1
+bench/tasks-nav/plain/nav-references-product-clean-weight/task.toml
+  s_7a857eff47c400::t_7c29b1a0c2790c 1-15
+bench/tasks-nav/plain/nav-references-product-clean-weight/tests/test.sh
+  s_7a857eff47c400::t_23f1ec17fa2eb5 1-4
+bench/tasks-nav/serena/nav-chain-async-webhook-jws/instruction.md
+  s_7a857eff47c400::t_d6fd57d9d0f523 1
+bench/tasks-nav/serena/nav-chain-async-webhook-jws/task.toml
+  s_7a857eff47c400::t_cf0914a8a62ea8 1-15
+bench/tasks-nav/serena/nav-chain-async-webhook-jws/tests/test.sh
+  s_7a857eff47c400::t_5eaa3e47642177 1-4
+bench/tasks-nav/serena/nav-chain-capture-giftcard-code/instruction.md
+  s_7a857eff47c400::t_3a4a5d6d91bf3c 1
+bench/tasks-nav/serena/nav-chain-capture-giftcard-code/task.toml
+  s_7a857eff47c400::t_8fbf8557edb8ca 1-15
+bench/tasks-nav/serena/nav-chain-capture-giftcard-code/tests/test.sh
+  s_7a857eff47c400::t_3bee911eb7cf18 1-4
+bench/tasks-nav/serena/nav-chain-complete-channel-oos-sum/instruction.md
+  s_7a857eff47c400::t_107c82a946c3f8 1
+bench/tasks-nav/serena/nav-chain-complete-channel-oos-sum/task.toml
+  s_7a857eff47c400::t_b514a375622477 1-15
+bench/tasks-nav/serena/nav-chain-complete-channel-oos-sum/tests/test.sh
+  s_7a857eff47c400::t_4be9912d843c46 1-4
+bench/tasks-nav/serena/nav-chain-lines-add-hold-split/instruction.md
+  s_7a857eff47c400::t_001fa1e212a40e 1
+bench/tasks-nav/serena/nav-chain-lines-add-hold-split/task.toml
+  s_7a857eff47c400::t_50004c8c184a8a 1-15
+bench/tasks-nav/serena/nav-chain-lines-add-hold-split/tests/test.sh
+  s_7a857eff47c400::t_9b44b550ef745d 1-4
+bench/tasks-nav/serena/nav-discovery-bulk-leftover-specs/instruction.md
+  s_7a857eff47c400::t_d3ed9a96f0b573 1
+bench/tasks-nav/serena/nav-discovery-bulk-leftover-specs/task.toml
+  s_7a857eff47c400::t_f917731a2cd6e0 1-15
+bench/tasks-nav/serena/nav-discovery-bulk-leftover-specs/tests/test.sh
+  s_7a857eff47c400::t_46c02c7df2a3b7 1-4
+bench/tasks-nav/serena/nav-discovery-card-hold-reset/instruction.md
+  s_7a857eff47c400::t_588958d19134a9 1
+bench/tasks-nav/serena/nav-discovery-card-hold-reset/task.toml
+  s_7a857eff47c400::t_bb1dfcd9810258 1-15
+bench/tasks-nav/serena/nav-discovery-card-hold-reset/tests/test.sh
+  s_7a857eff47c400::t_2245c7e9ae9a32 1-4
+bench/tasks-nav/serena/nav-discovery-japan-city-rules/instruction.md
+  s_7a857eff47c400::t_6ce0ce28a98dba 1
+bench/tasks-nav/serena/nav-discovery-japan-city-rules/task.toml
+  s_7a857eff47c400::t_712449ec75c3e6 1-15
+bench/tasks-nav/serena/nav-discovery-japan-city-rules/tests/test.sh
+  s_7a857eff47c400::t_724716d981f004 1-4
+bench/tasks-nav/serena/nav-discovery-jsonb-operand-guard/instruction.md
+  s_7a857eff47c400::t_437d64f1b487e0 1
+bench/tasks-nav/serena/nav-discovery-jsonb-operand-guard/task.toml
+  s_7a857eff47c400::t_5bd3bd588172a0 1-15
+bench/tasks-nav/serena/nav-discovery-jsonb-operand-guard/tests/test.sh
+  s_7a857eff47c400::t_ac36ff496dd529 1-4
+bench/tasks-nav/serena/nav-discovery-postcode-range-bounds/instruction.md
+  s_7a857eff47c400::t_e89b31de6a310b 1
+bench/tasks-nav/serena/nav-discovery-postcode-range-bounds/task.toml
+  s_7a857eff47c400::t_84a7ab2f3c609e 1-15
+bench/tasks-nav/serena/nav-discovery-postcode-range-bounds/tests/test.sh
+  s_7a857eff47c400::t_0ff9de507652a1 1-4
+bench/tasks-nav/serena/nav-discovery-query-doc-eviction/instruction.md
+  s_7a857eff47c400::t_3f84a4074c84ff 1
+bench/tasks-nav/serena/nav-discovery-query-doc-eviction/task.toml
+  s_7a857eff47c400::t_9f4cd9472645fa 1-15
+bench/tasks-nav/serena/nav-discovery-query-doc-eviction/tests/test.sh
+  s_7a857eff47c400::t_1f92bbbaab18e7 1-4
+bench/tasks-nav/serena/nav-impact-generate-fake-address/instruction.md
+  s_7a857eff47c400::t_ac21ed999230fa 1
+bench/tasks-nav/serena/nav-impact-generate-fake-address/task.toml
+  s_7a857eff47c400::t_2b516e08443c78 1-15
+bench/tasks-nav/serena/nav-impact-generate-fake-address/tests/test.sh
+  s_7a857eff47c400::t_388882becbde32 1-4
+bench/tasks-nav/serena/nav-impact-shared-get-taxes/instruction.md
+  s_7a857eff47c400::t_7839158f50b020 1
+bench/tasks-nav/serena/nav-impact-shared-get-taxes/task.toml
+  s_7a857eff47c400::t_feae11b4c07b71 1-15
+bench/tasks-nav/serena/nav-impact-shared-get-taxes/tests/test.sh
+  s_7a857eff47c400::t_73b1482ec0ab87 1-4
+bench/tasks-nav/serena/nav-impact-trigger-webhooks-async/instruction.md
+  s_7a857eff47c400::t_1c4b560fdd07a1 1
+bench/tasks-nav/serena/nav-impact-trigger-webhooks-async/task.toml
+  s_7a857eff47c400::t_8131c05e2ae3d6 1-15
+bench/tasks-nav/serena/nav-impact-trigger-webhooks-async/tests/test.sh
+  s_7a857eff47c400::t_7e57820a947b91 1-4
+bench/tasks-nav/serena/nav-impact-webhook-otel-trace/instruction.md
+  s_7a857eff47c400::t_eb105b046bd132 1
+bench/tasks-nav/serena/nav-impact-webhook-otel-trace/task.toml
+  s_7a857eff47c400::t_87b63ba23f4768 1-15
+bench/tasks-nav/serena/nav-impact-webhook-otel-trace/tests/test.sh
+  s_7a857eff47c400::t_64ff39b058d78e 1-4
+bench/tasks-nav/serena/nav-references-auth-get-user/instruction.md
+  s_7a857eff47c400::t_70f129453cc1e6 1
+bench/tasks-nav/serena/nav-references-auth-get-user/task.toml
+  s_7a857eff47c400::t_3d9373584bbdf1 1-15
+bench/tasks-nav/serena/nav-references-auth-get-user/tests/test.sh
+  s_7a857eff47c400::t_eccba337680d06 1-4
+bench/tasks-nav/serena/nav-references-checkout-total/instruction.md
+  s_7a857eff47c400::t_3270bcfc912e0c 1
+bench/tasks-nav/serena/nav-references-checkout-total/task.toml
+  s_7a857eff47c400::t_c7087eb0eb45ef 1-15
+bench/tasks-nav/serena/nav-references-checkout-total/tests/test.sh
+  s_7a857eff47c400::t_08ab2c007ad411 1-4
+bench/tasks-nav/serena/nav-references-order-is-shipping-required/instruction.md
+  s_7a857eff47c400::t_a3120da3a16014 1
+bench/tasks-nav/serena/nav-references-order-is-shipping-required/task.toml
+  s_7a857eff47c400::t_c0611650bd2958 1-15
+bench/tasks-nav/serena/nav-references-order-is-shipping-required/tests/test.sh
+  s_7a857eff47c400::t_6dcf1502ee861e 1-4
+bench/tasks-nav/serena/nav-references-product-clean-weight/instruction.md
+  s_7a857eff47c400::t_3ae4f52018cf6b 1
+bench/tasks-nav/serena/nav-references-product-clean-weight/task.toml
+  s_7a857eff47c400::t_c02d4e7d5656f6 1-15
+bench/tasks-nav/serena/nav-references-product-clean-weight/tests/test.sh
+  s_7a857eff47c400::t_7399c029f1c187 1-4
+bench/warm_index.py
+  s_7a857eff47c400::t_d29ec8692e8896 1-39
+evals/cases-saleor.yaml
+  s_7a857eff47c400::t_46d46912fb7dc5 1-804
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0656f4877e582cceb843f3f7c4f93f810b85e0af",
+  "prompts": {},
+  "sessions": {
+    "s_7a857eff47c400": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18293ebf-e8e1-4dc1-8424-2558c624b323",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitaly Kuprin <vitas_s@inbox.lv>"
+    }
+  }
+}
