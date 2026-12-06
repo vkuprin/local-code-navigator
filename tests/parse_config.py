@@ -136,7 +136,8 @@ def check_hooks() -> None:
                 if h.get("command")]
     check("hooks declare at least one command", bool(commands))
     for cmd in commands:
-        rel = cmd.replace("${CLAUDE_PLUGIN_ROOT}/", "")
+        # The placeholder is quoted so a plugin root with a space stays one word.
+        rel = cmd.strip().strip('"').replace("${CLAUDE_PLUGIN_ROOT}/", "")
         target = PLUGIN / rel
         check(f"hook script exists: {rel}", target.exists(), f"missing {target}")
         if target.exists():
