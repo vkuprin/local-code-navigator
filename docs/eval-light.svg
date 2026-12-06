@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="614" viewBox="0 0 900 614" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif">
+<title id="title">Input tokens per run, August vs December</title>
+<desc id="desc">August: my plugin 59,967, Serena defaults 45,120, no MCP 11,827. December: my plugin 51,046, Serena defaults 45,269, no MCP 43,413.</desc>
+<rect x="0.5" y="0.5" width="899" height="613" rx="12" fill="#ffffff" stroke="rgba(11,11,11,0.10)"/>
+<line x1="168.0" y1="202.0" x2="168.0" y2="304.0" stroke="#c2c2c2" stroke-width="1"/>
+<line x1="168.0" y1="358.0" x2="168.0" y2="460.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="168.0" y="484" font-size="12" fill="#666666" text-anchor="middle">0k</text>
+<line x1="333.3" y1="202.0" x2="333.3" y2="304.0" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="333.3" y1="358.0" x2="333.3" y2="460.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="333.3" y="484" font-size="12" fill="#666666" text-anchor="middle">20k</text>
+<line x1="498.7" y1="202.0" x2="498.7" y2="304.0" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="498.7" y1="358.0" x2="498.7" y2="460.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="498.7" y="484" font-size="12" fill="#666666" text-anchor="middle">40k</text>
+<line x1="664.0" y1="202.0" x2="664.0" y2="304.0" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="664.0" y1="358.0" x2="664.0" y2="460.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="664.0" y="484" font-size="12" fill="#666666" text-anchor="middle">60k</text>
+<text x="416.0" y="502" font-size="12" fill="#666666" text-anchor="middle">input tokens per run</text>
+<text x="32" y="44" font-size="18" font-weight="600" fill="#191919" text-anchor="start">Same plugin, same questions: 5.1x the input tokens in August, 1.18x in December</text>
+<text x="32" y="68" font-size="13" font-weight="400" fill="#666666" text-anchor="start">Mean input tokens per run. 6 code-navigation questions x 3 runs = 18 runs per bar, on the same real Python codebase (about 330 files).</text>
+<rect x="32" y="88" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="50" y="98" font-size="12" font-weight="400" fill="#666666" text-anchor="start">my plugin: Serena + Semble + my routing guidance</text>
+<rect x="32" y="108" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="50" y="118" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Serena defaults: Serena + Semble, Serena&#x27;s own guidance</text>
+<rect x="32" y="128" width="12" height="12" rx="3" fill="#00b894"/>
+<text x="50" y="138" font-size="12" font-weight="400" fill="#666666" text-anchor="start">no MCP servers: Claude Code&#x27;s own tools only</text>
+<text x="32" y="192" font-size="14" font-weight="600" fill="#191919" text-anchor="start">August 2026</text>
+<text x="168" y="192" font-size="12" font-weight="400" fill="#666666" text-anchor="start">custom harness, claude -p --bare, model alias sonnet, Serena 1.7.0, Semble 0.5.5</text>
+<text x="868" y="192" font-size="12" font-weight="400" fill="#666666" text-anchor="end">correct</text>
+<text x="156" y="223.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">my plugin</text>
+<path d="M168.0,208.0 H659.7 Q663.7,208.0 663.7,212.0 V226.0 Q663.7,230.0 659.7,230.0 H168.0 Z" fill="#257de0"><title>August 2026, my plugin: 59,967 input tokens per run, 16 of 18 correct</title></path>
+<text x="671.7262814814815" y="223.5" font-size="13" font-weight="600" fill="#191919" text-anchor="start">59,967 · 5.1x</text>
+<text x="868" y="223.5" font-size="13" font-weight="600" fill="#191919" text-anchor="end">16 of 18</text>
+<text x="156" y="257.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">Serena defaults</text>
+<path d="M168.0,242.0 H537.0 Q541.0,242.0 541.0,246.0 V260.0 Q541.0,264.0 537.0,264.0 H168.0 Z" fill="#f47230"><title>August 2026, Serena defaults: 45,120 input tokens per run, 18 of 18 correct</title></path>
+<text x="548.9961333333333" y="257.5" font-size="13" font-weight="400" fill="#191919" text-anchor="start">45,120 · 3.8x</text>
+<text x="868" y="257.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">18 of 18</text>
+<text x="156" y="291.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">no MCP</text>
+<path d="M168.0,276.0 H261.8 Q265.8,276.0 265.8,280.0 V294.0 Q265.8,298.0 261.8,298.0 H168.0 Z" fill="#00b894"><title>August 2026, no MCP: 11,827 input tokens per run, 18 of 18 correct</title></path>
+<text x="273.76986666666664" y="291.5" font-size="13" font-weight="400" fill="#191919" text-anchor="start">11,827</text>
+<text x="868" y="291.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">18 of 18</text>
+<text x="32" y="348" font-size="14" font-weight="600" fill="#191919" text-anchor="start">December 2026</text>
+<text x="168" y="348" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Harbor 0.28.0, Claude Code 2.1.337, claude-sonnet-5-5, Serena 2.1.0, Semble 0.9.0</text>
+<text x="156" y="379.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">my plugin</text>
+<path d="M168.0,364.0 H586.0 Q590.0,364.0 590.0,368.0 V382.0 Q590.0,386.0 586.0,386.0 H168.0 Z" fill="#257de0"><title>December 2026, my plugin: 51,046 input tokens per run, 18 of 18 correct</title></path>
+<text x="597.97705176" y="379.5" font-size="13" font-weight="600" fill="#191919" text-anchor="start">51,046 · 1.18x</text>
+<text x="868" y="379.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">18 of 18</text>
+<text x="156" y="413.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">Serena defaults</text>
+<path d="M168.0,398.0 H538.2 Q542.2,398.0 542.2,402.0 V416.0 Q542.2,420.0 538.2,420.0 H168.0 Z" fill="#f47230"><title>December 2026, Serena defaults: 45,269 input tokens per run, 18 of 18 correct</title></path>
+<text x="550.2232737066666" y="413.5" font-size="13" font-weight="400" fill="#191919" text-anchor="start">45,269 · 1.04x</text>
+<text x="868" y="413.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">18 of 18</text>
+<text x="156" y="447.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">no MCP</text>
+<path d="M168.0,432.0 H522.9 Q526.9,432.0 526.9,436.0 V450.0 Q526.9,454.0 522.9,454.0 H168.0 Z" fill="#00b894"><title>December 2026, no MCP: 43,413 input tokens per run, 18 of 18 correct</title></path>
+<text x="534.87850352" y="447.5" font-size="13" font-weight="400" fill="#191919" text-anchor="start">43,413</text>
+<text x="868" y="447.5" font-size="13" font-weight="400" fill="#191919" text-anchor="end">18 of 18</text>
+<text x="32" y="532" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Ratio = total input tokens against no MCP. Input tokens = input + cache read + cache write, summed over every model request in a run.</text>
+<text x="32" y="550" font-size="12" font-weight="400" fill="#666666" text-anchor="start">What changed is Claude Code, not the plugin: it now loads MCP tool schemas only when a tool is about to be used, and the August</text>
+<text x="32" y="568" font-size="12" font-weight="400" fill="#666666" text-anchor="start">baseline ran with --bare, a minimal system prompt. In December the agent called MCP tools in 4 of 18 plugin runs.</text>
+<text x="32" y="586" font-size="12" font-weight="400" fill="#666666" text-anchor="start">August 16 of 18: two answers gave line 925 for a call on line 926, because Serena counts lines from 0. December: the agent fixed it both times.</text>
+</svg>

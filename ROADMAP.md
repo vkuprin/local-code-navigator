@@ -1,66 +1,66 @@
 # Roadmap
 
-## Why this project exists
+## Why this exists
 
-Code navigation is not one problem. A developer may know the behavior they need but not its name, may need every real reference to a symbol, or may simply need an exact string in a known file. Those questions need different retrieval strategies.
+Finding code is not one problem. Sometimes you know what the code does but not its name.
+Sometimes you need every real caller of a function. Sometimes you need one exact string.
+Each needs a different tool.
 
-Local Code Navigator packages a small routing layer with the tools it describes:
+So the plugin ships the tools together with a short rule for picking one:
 
-- Semble discovers code by meaning when names and paths are unknown.
-- Serena resolves symbols, implementations, references, diagnostics, and structured edits.
-- The coding client's built-in tools remain the efficient path for literal search and focused reading.
+- Semble finds code by meaning, when you do not know the names.
+- Serena finds symbols, callers and implementations, and edits whole symbols.
+- The client's own tools stay the right choice for exact strings and for reading a file you
+  can already name.
 
-Shipping the MCP servers and skill together is part of the value. Installation adds the capability and its guidance; removal removes both. Developers without the optional tooling do not pay for always-on instructions that cannot work.
+Installing the plugin adds the tools and the rule. Removing it removes both. Nobody pays
+for instructions about tools they do not have.
 
-## Product principles
+## Principles
 
-- **Match the route to the question.** No tool should become the default for every code task.
-- **Measure before prescribing.** Routing rules need repeatable evidence, not intuition or vendor claims.
-- **Treat efficiency and correctness separately.** Fewer calls are useful only when the answer remains sound.
-- **Keep agent context small.** Add skill instructions only for demonstrated, recurring failures.
-- **Stay local and inspectable.** Be explicit about downloads, caches, subprocesses, resource use, and upstream dependencies.
-- **Keep one behavioral contract across clients.** Claude Code and Codex may need different manifests, but the navigation model should not drift.
+- Match the tool to the question. No tool should be the default for everything.
+- Measure before writing a rule. A rule needs a question it fixes, not a feeling.
+- Count tokens and correctness separately. Fewer calls only help if the answer is still right.
+- Keep the guidance small. Add a sentence only for a failure that keeps coming back.
+- Stay local and easy to inspect. Say what gets downloaded, cached and started.
+- Keep Claude Code and Codex on the same rule, even with different manifests.
 
-## What is measured
+## What the measurements say
 
-The routing claim was tested and **did not hold on a real repository**. 108 runs on
-`sonnet`, two corpora, three arms:
+In December 2026, on a real codebase with Claude Code 2.1.337 and `claude-sonnet-5-5`, the
+plugin used 1.18x the input tokens of no MCP and was not more correct: 18 of 18 in every
+setup. The agent called its tools in 4 of 18 runs. In August the same plugin cost 5.1x.
+The difference came from Claude Code, not from the plugin. Details in
+[BENCHMARKS.md](BENCHMARKS.md).
 
-| corpus | model | plugin calls | baseline calls | plugin context | baseline context |
-|---|---|---:|---:|---:|---:|
-| 9-file fixture | haiku | 1.9 | 5.2 | — | — |
-| 9-file fixture | sonnet | 3.8 | 5.3 | — | — |
-| 330-file snapshot | sonnet | 3.4 | 3.2 | 1,079,404 | 212,886 |
+So the routing claim the plugin was built on does not hold today. Rename was the one place
+symbol tools won in August, and in December the agent did not use them for it.
 
-On real code the plugin costs **5.1x more context**, is more expensive, and answered
-its own flagship reference case correctly in 1 of 3 runs. Full numbers and the
-reproduction in [BENCHMARKS.md](BENCHMARKS.md).
+## What this repo is for now
 
-The one thing that survived is symbolic renaming. Everything else the project was built
-on is not supported by its own measurements.
+The benchmark is the more useful part. It runs the same questions with your MCP setup,
+with the tool's own defaults, and with no MCP, and compares tokens, correctness, calls and
+cost. `bench/` does it on Harbor, one Docker container per run.
 
-## What this repository is now for
-
-The harness outlived the claim it was built to support, and it is the more useful
-artifact. `tests/routing_eval.py` measures any MCP setup against three arms — with your
-guidance, with the tool's upstream defaults, and with no MCP at all — and reports
-routing, correctness, context, cost and wall time separately.
-
-The middle arm is the point. Beating "no tools" is easy. Beating the tool's own defaults
-is the claim worth making, and it is the one almost nobody runs.
+The middle setup is the point. Beating "no tools" is easy. Beating the tool's own defaults
+is the claim worth making.
 
 ## Open
 
-1. [Verify the Claude Code install from the public marketplace](https://github.com/vkuprin/local-code-navigator/issues/5).
-2. [Report a Codex arm for the routing cases](https://github.com/vkuprin/local-code-navigator/issues/7).
-3. [Add process and cache-state metrics](https://github.com/vkuprin/local-code-navigator/issues/6).
-4. [Report the non-atomic index write upstream](https://github.com/vkuprin/local-code-navigator/issues/2).
+1. [Check the Claude Code install from the public marketplace](https://github.com/vkuprin/local-code-navigator/issues/5).
+2. [Add a Codex setup to the benchmark](https://github.com/vkuprin/local-code-navigator/issues/7).
+3. [Measure process memory and cache state](https://github.com/vkuprin/local-code-navigator/issues/6).
+4. [Report the non-atomic index write to Semble](https://github.com/vkuprin/local-code-navigator/issues/2).
+5. Rerun the benchmark on longer tasks. The current questions take 1 or 2 tool calls in
+   every setup, so they may be too easy to show where the tools help.
 
-Delivered: a [public corpus and harness](https://github.com/vkuprin/local-code-navigator/issues/1), [CI over both plugin formats and MCP startup](https://github.com/vkuprin/local-code-navigator/issues/4), and a [tested compatibility matrix](https://github.com/vkuprin/local-code-navigator/issues/3).
+Done: [a public test codebase and harness](https://github.com/vkuprin/local-code-navigator/issues/1),
+[CI for both plugin formats and MCP startup](https://github.com/vkuprin/local-code-navigator/issues/4),
+and [a tested compatibility table](https://github.com/vkuprin/local-code-navigator/issues/3).
 
 ## Not goals
 
-- Replacing ordinary file reading or literal search with MCP calls.
-- Claiming that semantic or symbolic tooling is cheaper or more accurate for every task.
-- Building a general-purpose coding-agent framework.
-- Hiding runtime downloads, resource costs, cache behavior, or compatibility constraints.
+- Replacing normal file reading or exact-string search with MCP calls.
+- Claiming that semantic or symbol tools are cheaper or more accurate for every task.
+- Building a general framework for coding agents.
+- Hiding downloads, memory use, caches or version limits.
