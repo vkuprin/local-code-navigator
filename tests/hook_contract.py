@@ -58,6 +58,13 @@ def main() -> int:
     print("\n[block mode: opt-in enforcement]")
     code, out = run("Grep", "block")
     check("block refuses Grep", code == 2, f"exit {code}")
+    # On exit 2 Claude Code passes stderr to the model; a message on stdout is never seen.
+    proc = subprocess.run([sys.executable, str(HOOK)],
+                          input=json.dumps({"tool_name": "Grep", "tool_input": {}, "session_id": "s"}),
+                          capture_output=True, text=True,
+                          env={"LCN_ROUTING_HOOK": "block", "PATH": "/usr/bin:/bin"})
+    check("block explains itself on stderr, where the model sees it",
+          "Serena" in proc.stderr and "MCP_FALLBACK=1" in proc.stderr, repr(proc.stderr[:80]))
     code, out = run("Bash", "block", SEARCH_CMD)
     check("block refuses shell search", code == 2, f"exit {code}")
     code, out = run("Bash", "block", FALLBACK_CMD)

@@ -79,10 +79,11 @@ def main() -> int:
         return 0
 
     if MODE == "block":
-        print("BLOCKED by local-code-navigator (LCN_ROUTING_HOOK=block).")
-        print("Route discovery through Semble search or Serena symbol tools first.")
-        print("If the routed tool failed or stayed weak, retry the shell command with a")
-        print("MCP_FALLBACK=1 prefix.")
+        # Exit code 2 blocks the call, and Claude Code shows the model stderr, not stdout.
+        print("BLOCKED by local-code-navigator (LCN_ROUTING_HOOK=block).\n"
+              "Route discovery through Semble search or Serena symbol tools first.\n"
+              "If the routed tool failed or stayed weak, retry the shell command with a\n"
+              "MCP_FALLBACK=1 prefix.", file=sys.stderr)
         return 2
 
     if not already_reminded(session_id):
