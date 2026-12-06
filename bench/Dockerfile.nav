@@ -1,0 +1,6 @@
+# Navigation benchmark, setups without Serena: the base image (bench/Dockerfile) with
+# Semble's index for /app built in. The index sits outside /app.
+ARG BASE
+FROM ${BASE}
+COPY warm_index.py /opt/lcn-bench/warm_index.py
+RUN python3 /opt/lcn-bench/warm_index.py /app

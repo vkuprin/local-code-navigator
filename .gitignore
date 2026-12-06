@@ -14,3 +14,4 @@ __pycache__/
 # tool outputs quoting it). Neither may ever be committed.
 bench/.build/
 bench/runs/
+bench/.build-nav/

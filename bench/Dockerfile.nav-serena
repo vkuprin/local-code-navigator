@@ -1,0 +1,6 @@
+# Navigation benchmark, setups with Serena: the same image plus Serena's symbol index,
+# which Serena keeps in /app/.serena. Only these setups get it.
+ARG BASE
+FROM ${BASE}
+RUN SERENA_PIN="$(python3 -c "import json;a=json.load(open('/opt/lcn/.mcp.claude.json'))['mcpServers']['serena']['args'];print(a[a.index('--from')+1])")" \
+ && uvx --python 3.12 --from "${SERENA_PIN}" serena project index /app

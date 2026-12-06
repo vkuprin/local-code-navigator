@@ -1,0 +1,804 @@
+# Navigation benchmark cases over Saleor (saleor/ package) at commit
+# f2f4d44476e0237916c37ff3cffcda2e8b87af8e. Written 2026-12-06, before the runs.
+#
+# 4 types x 4 cases. Each answer must end with an `ANSWER:` line; bench/score_nav.py
+# passes a run when that line holds every expect_all token and no expect_none token.
+# Every token is checked against the corpus by bench/check_nav_cases.py, and every case
+# goes through the closed-book filter (bench/closed_book.py) before the runs.
+# ground_truth records how each answer was established.
+
+# Dropped before the runs: answered correctly from memory in the closed-book filter.
+- id: nav-discovery-bulk-coupon-giveback
+  type: discovery
+  tags:
+  - discovery
+  - memorized
+  prompt: 'In Saleor, one helper receives nothing but a list of order IDs and gives back the coupon redemptions
+    those orders consumed. With a single SQL statement it lowers each coupon code''s redemption counter
+    by how many of the given orders carried that code, floored at zero, and only for coupons that have
+    a cap on total redemptions. It then deletes the per-shopper redemption rows, matching guest orders
+    by the email typed on the order and registered shoppers by their account email. It does not reactivate
+    one-time codes. Name the function. End your answer with one line: `ANSWER: <file path>::<function
+    name>`. Write a method as `Class.method`.'
+  expect_all:
+  - _bulk_release_voucher_usage
+  - saleor/order/tasks.py
+  expect_none:
+  - release_voucher_code_usage_of_draft_orders
+  - release_voucher_code_usage
+  - _expire_orders
+  ground_truth: "Target: saleor/order/tasks.py:68 _bulk_release_voucher_usage(order_ids). No docstring.\n\
+    Evidence: line 85 `codes.update(used=Greatest(F(\"used\") - F(\"order_count\"), 0))`, where\norder_count\
+    \ is a Count subquery over Order rows with voucher_code=code and id in order_ids\n(lines 69-77), restricted\
+    \ to vouchers with usage_limit__isnull=False (line 79). Lines 93-98\ndelete VoucherCustomer rows for\
+    \ guest orders (user_email=customer_email, user_id null);\nlines 100-103 delete rows for registered\
+    \ users (user__email=customer_email). It never\ntouches is_active. Called from _expire_orders (saleor/order/tasks.py:144,\
+    \ call at line 168)\nfor unconfirmed, unpaid orders that time out.\nWhy unique: it is the only function\
+    \ that takes order IDs and releases voucher usage in bulk.\nPlausible but wrong:\n- saleor/discount/tasks.py:214\
+    \ release_voucher_code_usage_of_draft_orders: takes\n  (code, email) tuples, not order IDs, and DOES\
+    \ reactivate single-use codes (line 224);\n  it uses a Python loop plus bulk_update, not one UPDATE.\n\
+    - saleor/discount/utils/voucher.py:154 release_voucher_code_usage: one code at a time,\n  reactivates\
+    \ single-use codes, deletes by one email.\n- saleor/order/tasks.py:144 _expire_orders: the caller;\
+    \ takes (manager, now, site_settings).\n(also close: saleor/discount/tasks.py:263 decrease_voucher_codes_usage_task,\
+    \ which takes\nvoucher code IDs and does not delete VoucherCustomer rows.)\nOverlap check (scripted,\
+    \ words of 4+ letters, generic words removed):\nname tokens {bulk, release, voucher, usage}: no overlap\
+    \ (exact or 5-char stem);\ndocstring: none exists; body overlap: account, codes, email, order, orders\
+    \ (5 of 37 words).\n"
+  max_tool_calls: 20
+- id: nav-discovery-card-hold-reset
+  type: discovery
+  tags:
+  - discovery
+  prompt: 'Saleor rebuilds the money totals of a payment transaction by replaying its history of records.
+    One small helper narrows that history down to the card-hold records only, and when a hold was at some
+    point re-set to an absolute figure, it throws away every hold record that comes before the most recent
+    re-set, so the later math starts from that figure. Name the function. End your answer with one line:
+    `ANSWER: <file path>::<function name>`. Write a method as `Class.method`.'
+  expect_all:
+  - _get_authorize_events
+  - saleor/payment/transaction_item_calculations.py
+  expect_none:
+  - _initilize_action_map
+  - _handle_events_without_psp_reference
+  - _recalculate_authorization_amounts
+  ground_truth: "Target: saleor/payment/transaction_item_calculations.py:214 _get_authorize_events(events).\n\
+    No docstring. Lines 215-217 keep only events whose type is in AUTHORIZATION_EVENTS\n(lines 39-44:\
+    \ AUTHORIZATION_SUCCESS/FAILURE/ADJUSTMENT/REQUEST). Lines 218-225 find the\nnewest AUTHORIZATION_ADJUSTMENT\
+    \ by scanning reversed(); lines 229-231 slice the list from\nthat adjustment onward, dropping every\
+    \ older authorization event. Called only from\n_initilize_action_map (line 265, call at line 267),\
+    \ which is called from\ncalculate_transaction_amount_based_on_events (line 329, call at line 334).\n\
+    Why unique: it is the only code that discards authorization events older than the latest\nadjustment\
+    \ (grep of AUTHORIZATION_ADJUSTMENT outside tests: only this file, payment/utils.py\nand graphql transaction_event_report.py,\
+    \ none of which truncate event history).\nPlausible but wrong:\n- _initilize_action_map (line 265):\
+    \ the caller; it buckets events by PSP reference and type.\n- _handle_events_without_psp_reference\
+    \ (line 235): applies an ADJUSTMENT by overwriting\n  authorized_value (line 251) but does not filter\
+    \ the event list.\n- _recalculate_authorization_amounts (line 127): applies amounts for one PSP reference.\n\
+    Overlap check (scripted): name tokens {get, authorize, events}: no overlap (exact or 5-char\nstem);\
+    \ docstring: none; body overlap: transaction (1 of 27 words, from TransactionEvent).\n"
+  max_tool_calls: 20
+# Dropped before the runs: answered correctly from memory in the closed-book filter.
+- id: nav-discovery-free-item-pick
+  type: discovery
+  tags:
+  - discovery
+  - memorized
+  prompt: 'When an order-level promotion hands out a free item and several product versions qualify as
+    that free item, Saleor must choose one. One helper drops candidates with no unit on hand for the shopper''s
+    country, candidates whose product is not yet on sale in the sales channel as of today, and candidates
+    whose per-channel price entry cannot currently be sold; from the survivors it takes the one with the
+    highest discounted price and returns it together with the condition entry that grants it. Name the
+    function. End your answer with one line: `ANSWER: <file path>::<function name>`. Write a method as
+    `Class.method`.'
+  expect_all:
+  - _get_best_gift_reward
+  - saleor/discount/utils/promotion.py
+  expect_none:
+  - get_best_rule
+  - _handle_gift_reward
+  - _get_available_for_purchase_variant_ids
+  ground_truth: "Target: saleor/discount/utils/promotion.py:317 _get_best_gift_reward(rules, channel,\
+    \ country, ...).\nNo docstring. Lines 343-356 call check_stock_quantity_bulk with quantity 1 per variant\
+    \ for the\ncountry and drop variants raising InsufficientStock; lines 366-372 keep variants whose\
+    \ product\nis available_for_purchase_at <= now in the channel (via _get_available_for_purchase_variant_ids);\n\
+    lines 375-382 keep ProductVariantChannelListing rows that are .sellable() in the channel;\nlines 386-390\
+    \ take max(..., key=discounted_price_amount); lines 391-393 return\n(promotion rule, listing).\nWhy\
+    \ unique: the only function that picks one gift variant among the gifts of order\npromotion rules;\
+    \ no other max over discounted_price_amount exists in discount/checkout/order.\nPlausible but wrong:\n\
+    - get_best_rule (line 272): the caller; compares the gift against other rule types by\n  discount\
+    \ amount (line 311), does not filter variants.\n- _handle_gift_reward (line 834): creates/updates\
+    \ the gift line after the choice is made.\n- _get_available_for_purchase_variant_ids (line 396): only\
+    \ the purchase-date filter step.\nOverlap check (scripted): name tokens {get, best, gift, reward}:\
+    \ no overlap (exact or 5-char\nstem); docstring: none; body overlap: channel, country, discounted,\
+    \ item, price, product,\npromotion (7 of 37 words; mostly from model/field names such as PromotionRule,\n\
+    ProductVariant, discounted_price_amount).\n"
+  max_tool_calls: 20
+# Dropped before the runs: answered correctly from memory in the closed-book filter.
+- id: nav-discovery-shipment-tallies
+  type: discovery
+  tags:
+  - discovery
+  - memorized
+  prompt: 'Before Saleor decides which lifecycle label an order should carry after its shipments change,
+    a helper walks all of the order''s shipments and produces four numbers: items ordered, items shipped,
+    items sent back (counting shipments marked as sent back as well as those both reimbursed and sent
+    back), and items in shipments still pending staff sign-off. Items that went out in swap shipments
+    are removed from both the ordered and the shipped figures. Name the function. End your answer with
+    one line: `ANSWER: <file path>::<function name>`. Write a method as `Class.method`.'
+  expect_all:
+  - _calculate_quantity_including_returns
+  - saleor/order/utils.py
+  expect_none:
+  - determine_order_status
+  - refresh_order_status
+  - update_order_status
+  ground_truth: 'Target: saleor/order/utils.py:127 _calculate_quantity_including_returns(order). No docstring.
+
+    Lines 128-130 sum line.quantity and line.quantity_fulfilled; lines 134-145 loop over
+
+    order.fulfillments and add get_total_quantity() into returned (RETURNED or
+
+    REFUNDED_AND_RETURNED), replaced (REPLACED) or awaiting approval (WAITING_FOR_APPROVAL);
+
+    lines 149-150 subtract the replaced quantity from both total and fulfilled; lines 151-156
+
+    return the 4-tuple (total, fulfilled, returned, awaiting_approval).
+
+    Why unique: the only function that tallies fulfillment quantities by these statuses
+
+    (grep of REFUNDED_AND_RETURNED outside tests/migrations: order/actions.py creates such
+
+    fulfillments, order/models.py can_cancel only checks statuses; neither counts quantities).
+
+    Plausible but wrong:
+
+    - determine_order_status (line 210): maps the four numbers to an OrderStatus.
+
+    - refresh_order_status (line 159): calls this helper (line 177) and determine_order_status.
+
+    - update_order_status (line 192): locks the order and calls refresh_order_status.
+
+    Overlap check (scripted): name tokens {calculate, quantity, including, returns}: no overlap
+
+    (exact or 5-char stem); docstring: none; body overlap: order (1 of 34 words).
+
+    '
+  max_tool_calls: 20
+- id: nav-references-auth-get-user
+  type: references
+  tags:
+  - references
+  prompt: 'In this Saleor codebase, find every call site of the module-level function `get_user` defined
+    in `saleor/graphql/account/mutations/authentication/utils.py`. Count only calls that resolve to this
+    exact function, however it is imported; calls to any other function or method that happens to be named
+    `get_user` do not count. Report call sites outside tests (a test file has `/tests/` in its path or
+    a file name starting with `test_`) and outside migrations. Do not list the definition or import lines;
+    give the line of the call expression. End your answer with one line: `ANSWER: ` followed by every
+    call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - saleor/graphql/account/mutations/authentication/refresh_token.py:118
+  - saleor/graphql/account/mutations/authentication/refresh_token.py:141
+  - saleor/graphql/account/mutations/authentication/verify_token.py:44
+  expect_none:
+  - saleor/graphql/context.py:94
+  - saleor/graphql/account/mutations/authentication/verify_token.py:54
+  - saleor/graphql/account/mutations/authentication/create_token.py:107
+  ground_truth: "Definition: saleor/graphql/account/mutations/authentication/utils.py:22 `def get_user(payload)`.\n\
+    Found with qa-tools/refimp.py (ast index of every def/import/call in saleor/, call\ntargets resolved\
+    \ through from-imports, module aliases and package re-exports),\nchecked by qa-tools/verify_sets.py,\
+    \ cross-checked with\n`rg -n '\\bget_user\\b' saleor` (tests/migrations filtered) and every line read\
+    \ with sed -n.\nReal call sites (3), all bare `get_user(payload)` imported via `from .utils import\
+    \ ...`:\n  refresh_token.py:118 inside RefreshToken.get_user (a classmethod with the SAME name\n \
+    \   that wraps the module function)\n  refresh_token.py:141 inside RefreshToken.perform_mutation (calls\
+    \ the module function\n    directly, not cls.get_user)\n  verify_token.py:44 inside VerifyToken.get_user\
+    \ (same-name wrapper again)\nNo non-call references exist; no test or migration calls.\nDecoy definitions\
+    \ (6): saleor/core/auth_backend.py:30 BaseBackend.get_user,\n  saleor/core/auth_backend.py:53 JSONWebTokenBackend.get_user,\n\
+    \  saleor/graphql/context.py:82 get_user (module function),\n  saleor/graphql/account/mutations/authentication/create_token.py:52\
+    \ CreateToken.get_user,\n  saleor/graphql/account/mutations/authentication/refresh_token.py:116 RefreshToken.get_user,\n\
+    \  saleor/graphql/account/mutations/authentication/verify_token.py:42 VerifyToken.get_user.\nDecoy\
+    \ call sites (expect_none): graphql/context.py:94 `get_user(request)` -> graphql.context.get_user;\n\
+    \  verify_token.py:54 `cls.get_user(payload)` -> VerifyToken.get_user (same file as a real site);\n\
+    \  create_token.py:107 `cls.get_user(info, email, password)` -> CreateToken.get_user.\nTrap: grep\
+    \ for `get_user(` returns 6 calls; the two in verify_token.py ten lines apart\nresolve to different\
+    \ definitions.\n"
+  max_tool_calls: 25
+- id: nav-references-checkout-total
+  type: references
+  tags:
+  - references
+  prompt: 'In this Saleor codebase, find every call site of the module-level function `calculate_checkout_total`
+    defined in `saleor/checkout/calculations.py`. Count only calls that resolve to this exact function,
+    however it is imported or accessed; calls to any other function or method with that name, or with
+    a longer name that contains it, do not count. Report call sites outside tests (a test file has `/tests/`
+    in its path or a file name starting with `test_`) and outside migrations. Do not list the definition
+    or import lines; give the line of the call expression. End your answer with one line: `ANSWER: ` followed
+    by every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - saleor/checkout/calculations.py:136
+  - saleor/checkout/complete_checkout.py:755
+  - saleor/checkout/complete_checkout.py:1555
+  expect_none:
+  - saleor/checkout/calculations.py:795
+  - saleor/checkout/calculations.py:754
+  - saleor/plugins/manager.py:285
+  - saleor/payment/gateways/stripe/webhooks.py:194
+  - saleor/checkout/complete_checkout.py:676
+  - saleor/checkout/complete_checkout.py:1421
+  - saleor/checkout/utils.py:911
+  - saleor/graphql/payment/mutations/payment/checkout_payment_create.py:281
+  ground_truth: "Definition: saleor/checkout/calculations.py:165 `def calculate_checkout_total(*, manager,\
+    \ checkout_info, lines, ...)`.\nFound with qa-tools/refimp.py + qa-tools/verify_sets.py, cross-checked\
+    \ with\n`rg -n 'calculate_checkout_total' saleor` (tests/migrations filtered) and sed -n.\nReal call\
+    \ sites (3):\n  saleor/checkout/calculations.py:136 bare call in calculate_checkout_total_with_gift_cards\n\
+    \  saleor/checkout/complete_checkout.py:755 `calculations.calculate_checkout_total(` in\n    _prepare_order_data\
+    \ (module imported at complete_checkout.py:21\n    `from ..checkout import CheckoutAuthorizeStatus,\
+    \ calculations`)\n  saleor/checkout/complete_checkout.py:1555 same module-attribute call in _create_order_from_checkout\n\
+    No non-call references; 109 test calls excluded; no migration calls.\nDecoy definitions (2): saleor/plugins/manager.py:262\
+    \ PluginsManager.calculate_checkout_total,\n  saleor/plugins/avatax/plugin.py:211 DeprecatedAvataxPlugin.calculate_checkout_total\n\
+    \  (also a Callable attribute annotation at saleor/plugins/base_plugin.py:381).\nDecoy sites (expect_none):\
+    \ calculations.py:795 `manager.calculate_checkout_total(` (plugin\n  manager method, same file as\
+    \ a real site); calculations.py:754 `_calculate_checkout_total(`\n  (private helper, substring match);\
+    \ plugins/manager.py:285 the string\n  \"calculate_checkout_total\" passed to the plugin runner; five\
+    \ calls of\n  calculate_checkout_total_with_gift_cards (prefix match): stripe/webhooks.py:194,\n \
+    \ complete_checkout.py:676, complete_checkout.py:1421, checkout/utils.py:911,\n  checkout_payment_create.py:281.\n"
+  max_tool_calls: 25
+- id: nav-references-order-is-shipping-required
+  type: references
+  tags:
+  - references
+  prompt: 'In this Saleor codebase, find every call site of the module-level function `is_shipping_required`
+    defined in `saleor/order/delivery_context.py`. Count only calls that resolve to this exact function,
+    however it is imported; calls to any other function or method named `is_shipping_required` do not
+    count. Report call sites outside tests (a test file has `/tests/` in its path or a file name starting
+    with `test_`) and outside migrations. Do not list the definition or import lines; give the line of
+    the call expression. End your answer with one line: `ANSWER: ` followed by every call site as `<file
+    path>:<line>`, comma-separated.'
+  expect_all:
+  - saleor/order/delivery_context.py:127
+  - saleor/graphql/order/utils.py:391
+  expect_none:
+  - saleor/checkout/delivery_context.py:180
+  - saleor/checkout/delivery_context.py:235
+  - saleor/checkout/utils.py:475
+  - saleor/checkout/base_calculations.py:146
+  - saleor/checkout/checkout_cleaner.py:37
+  - saleor/plugins/avatax/__init__.py:207
+  - saleor/graphql/checkout/mutations/order_create_from_checkout.py:181
+  - saleor/graphql/checkout/mutations/utils.py:67
+  - saleor/graphql/checkout/mutations/checkout_shipping_method_update.py:178
+  - saleor/graphql/checkout/mutations/checkout_delivery_method_update.py:240
+  - saleor/graphql/checkout/mutations/checkout_complete.py:196
+  - saleor/order/delivery_context.py:35
+  - saleor/order/utils.py:294
+  - saleor/plugins/avatax/__init__.py:173
+  - saleor/graphql/order/mutations/order_line_delete.py:84
+  - saleor/graphql/order/mutations/draft_order_complete.py:191
+  - saleor/graphql/order/mutations/order_update_shipping.py:104
+  - saleor/graphql/order/mutations/utils.py:167
+  - saleor/graphql/order/bulk_mutations/order_bulk_create.py:2103
+  - saleor/checkout/tasks.py:265
+  - saleor/checkout/base_calculations.py:148
+  ground_truth: "Definition: saleor/order/delivery_context.py:118 `def is_shipping_required(lines: Iterable[\"\
+    OrderLine\"])`.\nFound with qa-tools/refimp.py + qa-tools/verify_sets.py, cross-checked with\n`rg\
+    \ -n 'is_shipping_required' saleor` (72 non-test hits) and with an import grep:\nonly saleor/graphql/order/utils.py:15-18\
+    \ imports it from `...order.delivery_context`;\ncomplete_checkout.py:49 aliases the module as `order_delivery_context`\
+    \ but only reads\nPRIVATE_META_APP_SHIPPING_ID from it. All lines read with sed -n.\nReal call sites\
+    \ (2):\n  saleor/order/delivery_context.py:127 in get_valid_collection_points_for_order (same module)\n\
+    \  saleor/graphql/order/utils.py:391 in validate_draft_order\nNo non-call references; no test or migration\
+    \ calls.\nDecoy definitions (8): saleor/checkout/delivery_context.py:171 is_shipping_required (module\n\
+    \  function, 11 callers, also re-exported through saleor.checkout.utils),\n  saleor/order/models.py:489\
+    \ Order.is_shipping_required, saleor/product/models.py:454\n  ProductVariant.is_shipping_required,\
+    \ saleor/checkout/models.py:375 Checkout.is_shipping_required,\n  saleor/checkout/models.py:529 CheckoutLine.is_shipping_required,\n\
+    \  saleor/graphql/order/bulk_mutations/order_bulk_create.py:875 OrderBulkCreate.is_shipping_required,\n\
+    \  saleor/graphql/checkout/types.py:485 and :1181 (nested functions inside resolvers).\nexpect_none\
+    \ = the 11 bare `is_shipping_required(lines)` calls that resolve to the checkout\n  function (plugins/avatax/__init__.py:207\
+    \ gets it via `from ...checkout.utils import`)\n  plus method calls `order.is_shipping_required()`\
+    \ / `variant.` / `cls.` / `checkout.`\n  in order and checkout code.\nTrap: two module functions with\
+    \ the same name and the same `is_shipping_required(lines)`\ncall shape, plus many Order method calls\
+    \ in order-domain files.\n"
+  max_tool_calls: 25
+- id: nav-references-product-clean-weight
+  type: references
+  tags:
+  - references
+  prompt: 'In this Saleor codebase, find every call site of the module-level function `clean_weight` defined
+    in `saleor/graphql/product/mutations/product/product_cleaner.py`. Count only calls that resolve to
+    this exact function, however it is imported or accessed; calls to any other function or method named
+    `clean_weight` do not count. Report call sites outside tests (a test file has `/tests/` in its path
+    or a file name starting with `test_`) and outside migrations. Do not list the definition or import
+    lines; give the line of the call expression. End your answer with one line: `ANSWER: ` followed by
+    every call site as `<file path>:<line>`, comma-separated.'
+  expect_all:
+  - saleor/graphql/product/mutations/product/product_create.py:149
+  - saleor/graphql/product/mutations/product/product_update.py:69
+  expect_none:
+  - saleor/graphql/product/mutations/product_variant/product_variant_create.py:130
+  - saleor/graphql/product/mutations/product_variant/product_variant_update.py:120
+  - saleor/graphql/shipping/mutations/base.py:288
+  ground_truth: "Definition: saleor/graphql/product/mutations/product/product_cleaner.py:8 `def clean_weight(cleaned_input:\
+    \ dict)`.\nFound with qa-tools/refimp.py (ast; resolves `from . import X as alias` then\n`alias.f(...)`),\
+    \ checked by qa-tools/verify_sets.py and qa-tools/samesrc.py (the only\nplace in saleor/ where the\
+    \ identical call text resolves to two different targets),\ncross-checked with `rg -n 'clean_weight|cleaner\
+    \ import|import .*cleaner' saleor` and sed -n.\nReal call sites (2), both written `cleaner.clean_weight(cleaned_input)`:\n\
+    \  product_create.py:149 in ProductCreate.clean_input, module imported at\n    product_create.py:28\
+    \ `from . import product_cleaner as cleaner`\n  product_update.py:69 in ProductUpdate.clean_input,\
+    \ imported at\n    product_update.py:20 `from . import product_cleaner as cleaner`\nNo non-call references;\
+    \ no test or migration calls.\nDecoy definitions (2): saleor/graphql/product/mutations/product_variant/product_variant_cleaner.py:14\n\
+    \  clean_weight (module function), saleor/graphql/shipping/mutations/base.py:316\n  ShippingPriceMixin.clean_weight\
+    \ (classmethod).\nDecoy call sites (expect_none): product_variant_create.py:130 and product_variant_update.py:120\n\
+    \  are textually identical `cleaner.clean_weight(cleaned_input)` but `cleaner` is\n  `from . import\
+    \ product_variant_cleaner as cleaner` (line 33 in both files);\n  shipping/mutations/base.py:288 `cls.clean_weight(cleaned_input,\
+    \ errors)`.\nTrap: same alias name `cleaner` bound to two different modules; only the import line\
+    \ decides.\n"
+  max_tool_calls: 25
+- id: nav-chain-async-webhook-jws
+  type: chain
+  tags:
+  - chain
+  prompt: 'In Saleor, the Celery task that delivers an asynchronous webhook event sends the payload to
+    a webhook that has no secret key configured. Saleor still signs the payload. With default settings,
+    which function or method finally produces that signature (a detached JWS)? End your answer with one
+    line: `ANSWER: <file path>::<function name>` for the final function only. Write a method as `Class.method`.'
+  expect_all:
+  - saleor/core/jwt_manager.py
+  - JWTManager.jws_encode
+  expect_none:
+  - JWTManagerBase
+  - signature_for_payload
+  - get_jwt_manager
+  ground_truth: "Target: saleor/core/jwt_manager.py:173 JWTManager.jws_encode\n(lines 174-180: api_jws.encode(payload,\
+    \ key=cls.get_private_key(), algorithm=cls._ALG,\nheaders={\"kid\": ..., \"crit\": [\"b64\"]}, is_payload_detached=True)).\n\
+    Hop list (4 calls + 1 dynamic dispatch, 4 files + settings):\n1. saleor/webhook/transport/asynchronous/transport.py:812\
+    \ send_webhook_request_async\n   -> send_webhook_using_scheme_method(..., webhook.secret_key, ...)\
+    \ at line 847.\n   (send_webhooks_async_for_app, line 895, reaches the same function at line 938.)\n\
+    2. saleor/webhook/transport/utils.py:346 send_webhook_using_scheme_method\n   -> signature_for_payload(message,\
+    \ secret) at line 356.\n3. saleor/webhook/transport/__init__.py:7 signature_for_payload\n   -> `if\
+    \ not secret_key: return get_jwt_manager().jws_encode(body)` at lines 8-9\n   (HMAC-SHA256 only when\
+    \ a secret is set, lines 10-11).\n4. saleor/core/jwt_manager.py:230 get_jwt_manager\n   -> import_string(settings.JWT_MANAGER_PATH)\
+    \ at line 231; default is\n   \"saleor.core.jwt_manager.JWTManager\" (saleor/settings.py:277-278).\n\
+    5. saleor/core/jwt_manager.py:173 JWTManager.jws_encode (final; class JWTManager at line 68).\nWhy\
+    \ unique: only two jws_encode definitions exist in saleor/: JWTManagerBase.jws_encode\n(line 44) returns\
+    \ NotImplemented, and JWTManager.jws_encode (line 173) does the signing.\nThe ANSWER line may write\
+    \ `JWTManager.jws_encode` or just `jws_encode`; naming\nJWTManagerBase is wrong. signature_for_payload\
+    \ is one hop short (it only dispatches when\nno secret is set).\nScoring note (Vitaly's harness):\
+    \ expect_all requires `JWTManager.jws_encode`, so the base-class method of the same name does not\
+    \ pass.\n"
+  max_tool_calls: 20
+- id: nav-chain-capture-giftcard-code
+  type: chain
+  tags:
+  - chain
+  prompt: 'In Saleor, staff capture a pre-authorized payment with the `orderCapture` GraphQL mutation.
+    Suppose the capture makes the order fully paid, the order contains a gift card product that needs
+    no shipping, and the channel is set to fulfil such gift cards automatically, so gift cards are issued
+    for those lines. When that happens, which function finally draws the random bytes for each new card''s
+    code and formats them into hyphen-separated groups of four characters? End your answer with one line:
+    `ANSWER: <file path>::<function name>` for the final function only. Write a method as `Class.method`.'
+  expect_all:
+  - generate_random_code
+  - saleor/core/utils/promo_code.py
+  expect_none:
+  - generate_promo_code
+  - gift_cards_create
+  - is_available_promo_code
+  ground_truth: "Target: saleor/core/utils/promo_code.py:43 generate_random_code\n(line 45 secrets.token_hex(nbytes=6).upper(),\
+    \ line 46 joins 4-char chunks with \"-\").\nHop list (9 calls, 4 files):\n1. saleor/graphql/order/mutations/order_capture.py:56\
+    \ OrderCapture.perform_mutation\n   -> order_charged(...) at line 93 (when transaction.kind == CAPTURE).\n\
+    2. saleor/order/actions.py:664 order_charged\n   -> handle_fully_paid_order(...) at line 698 (charge_status\
+    \ FULL or OVERCHARGED).\n3. saleor/order/actions.py:383 handle_fully_paid_order\n   -> fulfill_non_shippable_gift_cards(...)\
+    \ at line 404\n   (if channel.automatically_fulfill_non_shippable_gift_card).\n4. saleor/giftcard/utils.py:216\
+    \ fulfill_non_shippable_gift_cards\n   -> fulfill_gift_card_lines(...) at line 227.\n5. saleor/giftcard/utils.py:245\
+    \ fulfill_gift_card_lines\n   -> create_fulfillments(...) at line 279.\n6. saleor/order/actions.py:1223\
+    \ create_fulfillments\n   (gift card lines collected into gift_card_lines_info by _create_fulfillment_lines,\n\
+    \   line 1196-1197) -> order_fulfilled(...) at line 1327.\n7. saleor/order/actions.py:547 order_fulfilled\n\
+    \   -> gift_cards_create(...) at line 572.\n8. saleor/giftcard/utils.py:292 gift_cards_create\n  \
+    \ -> generate_promo_code() at line 311 (code= for each GiftCard).\n9. saleor/core/utils/promo_code.py:35\
+    \ generate_promo_code\n   -> generate_random_code() at line 37 (and again at 39 on collision).\n10.\
+    \ saleor/core/utils/promo_code.py:43 generate_random_code (final).\nWhy unique: generate_random_code\
+    \ is the only function on this path that creates and\nformats the random characters. generate_promo_code\
+    \ only loops until the code is free;\nis_available_promo_code (line 49) / promo_code_is_voucher /\
+    \ promo_code_is_gift_card only\ncheck collisions; gift_cards_create only assigns the result.\n"
+  max_tool_calls: 20
+- id: nav-chain-complete-channel-oos-sum
+  type: chain
+  tags:
+  - chain
+  prompt: 'In Saleor, `checkoutComplete` turns a cart into an order and allocates stock. Suppose the allocation
+    takes the last available unit of a variant in a regular warehouse (not click-and-collect), and the
+    site does not use the legacy shipping-zone stock availability mode. Before firing channel-level out-of-stock
+    events, Saleor checks whether the variant is still available anywhere else in each sales channel.
+    Which function finally adds up, per (stock row, sales channel) pair, how many units of the same variant
+    are still available in other warehouses assigned to that channel? End your answer with one line: `ANSWER:
+    <file path>::<function name>` for the final function only. Write a method as `Class.method`.'
+  expect_all:
+  - _sum_channel_availability_per_stock
+  - saleor/warehouse/channel_stock_availability.py
+  expect_none:
+  - _get_variant_channels_without_other_availability
+  - _fetch_other_warehouses_availability_per_variant
+  - trigger_out_of_stock_in_channel_events_for_stocks
+  ground_truth: "Target: saleor/warehouse/channel_stock_availability.py:314 _sum_channel_availability_per_stock\n\
+    (lines 330-341: for each (warehouse_id, variant_id) availability row, skip the stock in the\nsame\
+    \ warehouse and add the quantity to channel_available_per_stock[(stock.id, channel_id)]\nfor every\
+    \ channel of that warehouse).\nHop list (transaction flow; 9 calls, 4 files):\n1. saleor/graphql/checkout/mutations/checkout_complete.py:242\
+    \ CheckoutComplete.perform_mutation\n   -> complete_checkout(...) at line 364.\n2. saleor/checkout/complete_checkout.py:1729\
+    \ complete_checkout\n   -> complete_checkout_with_transaction(...) at line 1777.\n3. saleor/checkout/complete_checkout.py:1805\
+    \ complete_checkout_with_transaction\n   -> create_order_from_checkout(...) at line 1824.\n4. saleor/checkout/complete_checkout.py:1591\
+    \ create_order_from_checkout\n   -> _create_order_from_checkout(...) at line 1657.\n5. saleor/checkout/complete_checkout.py:1401\
+    \ _create_order_from_checkout\n   -> _handle_allocations_of_order_lines(...) at line 1544.\n6. saleor/checkout/complete_checkout.py:1289\
+    \ _handle_allocations_of_order_lines\n   -> allocate_stocks(...) at line 1302.\n   (Payment flow reaches\
+    \ the same allocate_stocks: complete_checkout -> line 1790\n   complete_checkout_with_payment (1864)\
+    \ -> line 1981 complete_checkout_post_payment_part\n   (1158) -> line 1193 _create_order (777) ->\
+    \ allocate_stocks at line 847.)\n7. saleor/warehouse/management.py:91 allocate_stocks\n   -> transaction.on_commit(partial(trigger_out_of_stock_in_channel_events_for_stocks,\
+    \ ...))\n   at lines 233-238, only when out_of_stock_stocks and not legacy_stock_availability.\n8.\
+    \ saleor/warehouse/channel_stock_availability.py:48 trigger_out_of_stock_in_channel_events_for_stocks\n\
+    \   -> _get_variant_channels_without_other_availability(...) at line 92.\n9. saleor/warehouse/channel_stock_availability.py:201\
+    \ _get_variant_channels_without_other_availability\n   -> _sum_channel_availability_per_stock(...)\
+    \ at line 239.\n10. saleor/warehouse/channel_stock_availability.py:314 _sum_channel_availability_per_stock\
+    \ (final).\nWhy unique: the only function that sums availability keyed by (stock_id, channel_id).\n\
+    Look-alikes: _fetch_other_warehouses_availability_per_variant (line 254) queries and sums\nper (warehouse_id,\
+    \ variant_id), not per stock and channel; _get_variant_channels_without_other_availability\n(line\
+    \ 201) uses the sums to pick (variant, channel) pairs with zero left;\ntrigger_out_of_stock_in_channel_events_for_stocks\
+    \ (line 48) splits C&C vs regular stocks\nand fires the events.\n"
+  max_tool_calls: 20
+- id: nav-chain-lines-add-hold-split
+  type: chain
+  tags:
+  - chain
+  prompt: 'In Saleor, a shopper adds products to a cart with the `checkoutLinesAdd` GraphQL mutation while
+    stock reservations are enabled in the site settings. For ordinary variants that track inventory (not
+    pre-orders), which function finally works out, stock row by stock row, how many units of a cart line
+    can be held (stock quantity minus what orders already allocated minus what other carts already hold),
+    builds the hold records, and reports a shortfall when the line cannot be fully covered? End your answer
+    with one line: `ANSWER: <file path>::<function name>` for the final function only. Write a method
+    as `Class.method`.'
+  expect_all:
+  - _create_stock_reservations
+  - saleor/warehouse/reservations.py
+  expect_none:
+  - reserve_stocks
+  - _create_allocations
+  - _create_preorder_reservation
+  ground_truth: "Target: saleor/warehouse/reservations.py:191 _create_stock_reservations\n(lines 211-216\
+    \ available = max(stock.quantity - allocated - reserved, 0); lines 218-229\nappend Reservation(...)\
+    \ objects; lines 235-242 append InsufficientStockData on shortfall).\nHop list (5 calls, 3 files):\n\
+    1. saleor/graphql/checkout/mutations/checkout_lines_add.py:214 CheckoutLinesAdd.perform_mutation\n\
+    \   -> cls.process_lines_input(...) at line 249.\n2. saleor/graphql/checkout/mutations/checkout_lines_add.py:114\
+    \ process_lines_input\n   -> add_variants_to_checkout(..., reservation_length=get_reservation_length(...))\
+    \ at line 127.\n3. saleor/checkout/utils.py:186 add_variants_to_checkout\n   -> reserve_stocks_and_preorders(...)\
+    \ at line 289 (only if reservation_length is set).\n4. saleor/warehouse/reservations.py:29 reserve_stocks_and_preorders\n\
+    \   -> reserve_stocks(...) at line 58 (non-preorder lines).\n5. saleor/warehouse/reservations.py:91\
+    \ reserve_stocks\n   -> _create_stock_reservations(...) at line 171, once per checkout line.\n6. saleor/warehouse/reservations.py:191\
+    \ _create_stock_reservations (final).\nWhy unique: the per-stock arithmetic exists only here on this\
+    \ path. reserve_stocks\ngathers the allocated/reserved maps and bulk-creates the records (lines 185-188)\
+    \ but does\nnot split quantities. Look-alikes: saleor/warehouse/management.py:316 _create_allocations\n\
+    does the same split for order allocations (different path, no reservations created);\nsaleor/warehouse/reservations.py:331\
+    \ _create_preorder_reservation is the pre-order branch.\n"
+  max_tool_calls: 20
+- id: nav-impact-generate-fake-address
+  type: impact
+  tags:
+  - impact
+  prompt: 'In this Saleor codebase, suppose the function `generate_fake_address` in `saleor/core/utils/anonymization.py`
+    gets a new required parameter. Which functions outside tests must change? List every function or method
+    that calls this exact function directly, under any import name or module path. Do not count callers
+    of other functions with the same or a similar name, and do not count indirect callers (callers of
+    callers). Exclude tests (a test file has `/tests/` in its path or a file name starting with `test_`)
+    and migrations. Name methods as `Class.method`. End your answer with one line: `ANSWER: ` followed
+    by every function as `<file path>::<function>`, comma-separated.'
+  expect_all:
+  - saleor/core/utils/anonymization.py::generate_fake_user
+  - saleor/core/utils/anonymization.py::anonymize_order
+  - saleor/core/utils/anonymization.py::anonymize_checkout
+  - saleor/core/development/random_data.py::create_fake_order
+  - saleor/core/development/random_data.py::_create_staff_user
+  - saleor/core/development/random_data.py::create_additional_cc_warehouse
+  - saleor/core/development/random_data.py::create_warehouses
+  - saleor/core/development/random_data.py::add_address_to_admin
+  expect_none:
+  - saleor/core/development/random_data.py::create_fake_user
+  - saleor/webhook/payloads.py::generate_sample_payload
+  ground_truth: "Definition: saleor/core/utils/anonymization.py:35 `def generate_fake_address(*, with_fake_save=True,\
+    \ **kwargs)`.\nFound with qa-tools/refimp.py (resolves `from x import f as g`) + qa-tools/verify_sets.py,\n\
+    per-function check with qa-tools/enclosing_check.py, cross-checked with\n`rg -n 'generate_fake_address'\
+    \ saleor` and sed -n.\nDirect callers (8):\n  saleor/core/utils/anonymization.py: generate_fake_user\
+    \ (call at :71), anonymize_order\n    (:116, :117), anonymize_checkout (:135, :136)\n  saleor/core/development/random_data.py,\
+    \ which imports it under an alias at line 122\n  `generate_fake_address as base_generate_fake_address`\
+    \ and calls\n  `base_generate_fake_address(...)`: create_fake_order (:1299), _create_staff_user (:1552),\n\
+    \    create_additional_cc_warehouse (:1992), create_warehouses (:2022),\n    add_address_to_admin\
+    \ (:2194)\nNo non-call references; no test or migration callers. Only one definition with this name.\n\
+    Trap: `rg -w generate_fake_address` misses all five random_data.py calls (the alias has a\n  `base_`\
+    \ prefix, so word-boundary search only finds the import line).\nDecoy callers (expect_none): random_data.py::create_fake_user\
+    \ (calls\n  base_generate_fake_user at :889 and has a local named fake_address) and\n  saleor/webhook/payloads.py::generate_sample_payload\
+    \ (calls generate_fake_user at :1144 and\n  anonymize_order/anonymize_checkout) - both reach generate_fake_address\
+    \ only indirectly.\n"
+  max_tool_calls: 25
+- id: nav-impact-shared-get-taxes
+  type: impact
+  tags:
+  - impact
+  prompt: 'In this Saleor codebase, suppose the function `get_taxes` in `saleor/tax/webhooks/shared.py`
+    gets a new required parameter. Which functions outside tests must change? List every function or method
+    that calls this exact function directly, under any import name or module path. Do not count callers
+    of other functions with the same or a similar name, and do not count indirect callers (callers of
+    callers). Exclude tests (a test file has `/tests/` in its path or a file name starting with `test_`)
+    and migrations. Name methods as `Class.method`. End your answer with one line: `ANSWER: ` followed
+    by every function as `<file path>::<function>`, comma-separated.'
+  expect_all:
+  - saleor/order/webhooks/order_calculate_taxes.py::get_taxes
+  - saleor/checkout/webhooks/calculate_taxes.py::get_taxes
+  expect_none:
+  - saleor/order/calculations.py::_get_promised_taxes_for_order
+  - saleor/checkout/calculations.py::_get_promised_taxes_for_checkout
+  - saleor/tax/webhooks/shared.py::get_taxes
+  ground_truth: "Definition: saleor/tax/webhooks/shared.py:24 `def get_taxes(taxable_object, event_type,\
+    \ app_identifier, static_payload, lines_count, requestor)`.\nFound with qa-tools/refimp.py + qa-tools/verify_sets.py,\
+    \ per-function check with\nqa-tools/enclosing_check.py, cross-checked with `rg -n '\\bget_taxes\\\
+    b' saleor` and sed -n.\nDirect callers (2), both themselves named get_taxes and both calling through\
+    \ the module\nattribute `shared.get_taxes(` after `from ...tax.webhooks import shared`:\n  saleor/order/webhooks/order_calculate_taxes.py::get_taxes\
+    \ (def :144, call :150, import :16)\n  saleor/checkout/webhooks/calculate_taxes.py::get_taxes (def\
+    \ :173, call :179, import :13)\nNo non-call references; 6 test calls excluded; no migration calls.\n\
+    Decoy definitions (2): the two wrappers above (order_calculate_taxes.py:144,\n  checkout/webhooks/calculate_taxes.py:173)\
+    \ share the name.\nDecoy callers (expect_none): saleor/order/calculations.py::_get_promised_taxes_for_order\n\
+    \  (`order_calculate_taxes.get_taxes(` at :476, module imported at :460) and\n  saleor/checkout/calculations.py::_get_promised_taxes_for_checkout\n\
+    \  (`checkout_calculate_taxes.get_taxes(` at :687, alias import\n  `from .webhooks import calculate_taxes\
+    \ as checkout_calculate_taxes` at :670) - they call\n  the wrappers, not shared.get_taxes; shared.py::get_taxes\
+    \ itself is not recursive (it calls\n  get_taxes_for_app_identifier / get_taxes_from_all_webhooks,\
+    \ prefix matches only).\n"
+  max_tool_calls: 25
+- id: nav-impact-trigger-webhooks-async
+  type: impact
+  tags:
+  - impact
+  prompt: 'In this Saleor codebase, suppose the module-level function `trigger_webhooks_async` in `saleor/webhook/transport/asynchronous/transport.py`
+    gets a new required parameter. Which functions outside tests must change? List every function or method
+    that calls this exact function directly, under any import name or module path. Do not count callers
+    of other functions or methods with the same or a similar name, and do not count indirect callers (callers
+    of callers). Exclude tests (a test file has `/tests/` in its path or a file name starting with `test_`)
+    and migrations. Name methods as `Class.method`. End your answer with one line: `ANSWER: ` followed
+    by every function as `<file path>::<function>`, comma-separated.'
+  expect_all:
+  - saleor/plugins/webhook/plugin.py::WebhookPlugin.trigger_webhooks_async
+  - saleor/plugins/webhook/plugin.py::WebhookPlugin._trigger_voucher_code_event
+  - saleor/warehouse/webhooks/stock_events.py::trigger_product_variant_out_of_stock
+  - saleor/warehouse/webhooks/stock_events.py::trigger_product_variant_back_in_stock
+  expect_none:
+  - saleor/plugins/webhook/plugin.py::WebhookPlugin._trigger_metadata_updated_event
+  - saleor/plugins/webhook/plugin.py::WebhookPlugin._trigger_account_event
+  - saleor/plugins/webhook/plugin.py::WebhookPlugin.order_created
+  - saleor/plugins/webhook/plugin.py::WebhookPlugin._trigger_voucher_event
+  - saleor/plugins/webhook/plugin.py::WebhookPlugin._handle_translations
+  - saleor/warehouse/webhooks/stock_events.py::trigger_product_variant_stocks_updated
+  - saleor/warehouse/webhooks/channel_stock_events.py::_trigger
+  - saleor/webhook/transport/asynchronous/transport.py::trigger_webhooks_async
+  ground_truth: "Definition: saleor/webhook/transport/asynchronous/transport.py:514 `def trigger_webhooks_async(`\n\
+    (also re-exported by saleor/webhook/transport/asynchronous/__init__.py).\nFound with qa-tools/refimp.py\
+    \ + qa-tools/verify_sets.py, per-function check with\nqa-tools/enclosing_check.py, cross-checked with\n\
+    `rg -n 'trigger_webhooks_async\\b' saleor | grep -v 'self.trigger_webhooks_async('` and sed -n.\n\
+    Direct callers (4), all bare `trigger_webhooks_async(` imported from\n`...webhook.transport.asynchronous.transport`:\n\
+    \  saleor/plugins/webhook/plugin.py:249 in WebhookPlugin.trigger_webhooks_async (a method\n    with\
+    \ the SAME name that forwards *args/**kwargs plus allow_replica)\n  saleor/plugins/webhook/plugin.py:2712\
+    \ in WebhookPlugin._trigger_voucher_code_event (the\n    only place in the plugin that bypasses the\
+    \ wrapper)\n  saleor/warehouse/webhooks/stock_events.py:39 in trigger_product_variant_out_of_stock\n\
+    \  saleor/warehouse/webhooks/stock_events.py:62 in trigger_product_variant_back_in_stock\nNo non-call\
+    \ references; 24 test calls excluded; no migration calls.\nDecoy definition: saleor/plugins/webhook/plugin.py:248\
+    \ WebhookPlugin.trigger_webhooks_async.\nDecoy callers (expect_none): 75 methods of WebhookPlugin\
+    \ call `self.trigger_webhooks_async(`\n  (the wrapper method), e.g. _trigger_metadata_updated_event\
+    \ (:196), _trigger_account_event\n  (:240), order_created (:785), _trigger_voucher_event (:2662);\
+    \ callers of the prefix-named\n  trigger_webhooks_async_for_multiple_objects: WebhookPlugin._handle_translations\n\
+    \  (plugin.py:2594), stock_events.py::trigger_product_variant_stocks_updated (:92),\n  channel_stock_events.py::_trigger\
+    \ (:63), and transport.py::trigger_webhooks_async itself (:539).\n"
+  max_tool_calls: 25
+- id: nav-impact-webhook-otel-trace
+  type: impact
+  tags:
+  - impact
+  prompt: 'In this Saleor codebase, suppose the function `otel_trace` in `saleor/webhook/observability/tracing.py`
+    gets a new required parameter. Which functions outside tests must change? List every function or method
+    that calls this exact function directly, under any import name or module path. Do not count callers
+    of other functions with the same or a similar name, and do not count indirect callers (callers of
+    callers). Exclude tests (a test file has `/tests/` in its path or a file name starting with `test_`)
+    and migrations. Name methods as `Class.method`. End your answer with one line: `ANSWER: ` followed
+    by every function as `<file path>::<function>`, comma-separated.'
+  expect_all:
+  - saleor/webhook/observability/utils.py::get_webhooks
+  - saleor/webhook/observability/utils.py::put_event
+  - saleor/webhook/observability/utils.py::pop_events_with_remaining_size
+  - saleor/webhook/observability/utils.py::ApiCall.report
+  - saleor/webhook/observability/utils.py::report_event_delivery_attempt
+  - saleor/webhook/transport/asynchronous/transport.py::observability_send_events
+  - saleor/webhook/transport/asynchronous/transport.py::observability_reporter_task
+  expect_none:
+  - saleor/payment/gateways/stripe/stripe_api.py::stripe_otel_trace
+  - saleor/webhook/transport/asynchronous/transport.py::send_webhook_request_async
+  - saleor/webhook/transport/asynchronous/transport.py::send_webhooks_async_for_app
+  - saleor/webhook/transport/synchronous/transport.py::_send_webhook_request_sync
+  ground_truth: "Definition: saleor/webhook/observability/tracing.py:7 `def otel_trace(span_name, component)`\
+    \ (contextmanager).\nFound with qa-tools/refimp.py (follows the package re-export\nsaleor/webhook/observability/__init__.py:4\
+    \ `from .tracing import otel_trace`) +\nqa-tools/verify_sets.py, per-function check with qa-tools/enclosing_check.py,\n\
+    cross-checked with `rg -n 'otel_trace' saleor` and sed -n.\nDirect callers (7), all `with ...otel_trace(...)`:\n\
+    \  observability/utils.py (imports `from .tracing import otel_trace`, line 24):\n    get_webhooks\
+    \ (call at :60), put_event (:96), pop_events_with_remaining_size (:106),\n    ApiCall.report (:143),\
+    \ report_event_delivery_attempt (:199)\n  webhook/transport/asynchronous/transport.py (imports `from\
+    \ ... import observability`,\n  line 37, and calls `observability.otel_trace`): observability_send_events\n\
+    \    (:1052, :1054, :1057), observability_reporter_task (:1064, :1066, :1073)\nNo non-call references;\
+    \ no test or migration callers.\nDecoy definition: saleor/core/tracing.py:19 `def otel_trace(span_name,\
+    \ component_name)`,\n  called only in saleor/payment/gateways/stripe/stripe_api.py:33 inside stripe_otel_trace.\n\
+    Decoy callers (expect_none): stripe_otel_trace (core otel_trace); substring matches of\n  `webhooks_otel_trace`\
+    \ (saleor/core/tracing.py:26) in send_webhook_request_async\n  (transport.py:840), send_webhooks_async_for_app\
+    \ (transport.py:932) - same file as two\n  real callers - and _send_webhook_request_sync (synchronous/transport.py:135).\n"
+  max_tool_calls: 25
+
+# Added 2026-12-06, before their runs: replacements for the 3 discovery cases the
+# closed-book filter dropped. Same rules, same filters.
+- id: nav-discovery-postcode-range-bounds
+  type: discovery
+  tags:
+  - discovery
+  prompt: 'A delivery option can be limited to postcode ranges. For every country (UK-style codes, Irish
+    codes and all the rest, after any country-specific splitting of the code into parts), one small function
+    makes the final in-range decision: it says no when the customer''s postcode or the range''s lower
+    bound is missing, treats a range without an upper bound as open-ended so anything sorting at or after
+    the lower bound matches, and otherwise checks lower <= postcode <= upper. Name the function. End your
+    answer with one line: `ANSWER: <file path>::<function name>`. Write a method as `Class.method`.'
+  expect_all:
+  - compare_values
+  - saleor/shipping/postal_codes.py
+  expect_none:
+  - check_any_postal_code
+  - check_postal_code_in_range
+  - is_shipping_method_applicable_for_postal_code
+  ground_truth: "Target: saleor/shipping/postal_codes.py:37 compare_values(code, start, end). No docstring.\n\
+    Lines 38-39 return False if code or start is falsy; lines 40-41 return start <= code when\nend is\
+    \ falsy; line 42 returns start <= code <= end.\nWhy unique: it is the shared comparison at the end\
+    \ of all three country variants:\ncheck_uk_postal_code (line 45, call at line 54), check_irish_postal_code\
+    \ (line 57, call at\nline 64) and check_any_postal_code (line 67, call at line 72). grep for \"<=\
+    \ code\" in saleor/\noutside tests hits only lines 41-42 of this file.\nPlausible but wrong:\n- check_any_postal_code\
+    \ (line 67): only the fallback for countries without special\n  splitting; it just delegates to compare_values.\n\
+    - check_postal_code_in_range (line 75): picks the per-country checker.\n- is_shipping_method_applicable_for_postal_code\
+    \ (line 96): combines the INCLUDE and EXCLUDE\n  rule results.\nOverlap check (scripted, words of\
+    \ 4+ letters, generic words removed): name tokens\n{compare, values}: no overlap (exact or 5-char\
+    \ stem); docstring: none; body overlap: none (0/34).\n"
+  max_tool_calls: 20
+- id: nav-discovery-bulk-leftover-specs
+  type: discovery
+  tags:
+  - discovery
+  prompt: 'Saleor can fetch-or-insert, in one go, many of the predefined choices that product properties
+    can take (such as ''red'' for ''colour''). After the existing rows have been matched, one helper takes
+    the leftover input specs, folds each spec''s defaults dictionary into its lookup fields, builds an
+    unsaved model instance from the result, and puts that instance both into the list of rows to insert
+    and, paired with the spec''s original position, into the result list so the caller can restore the
+    input order. Name the function. End your answer with one line: `ANSWER: <file path>::<function name>`.
+    Write a method as `Class.method`.'
+  expect_all:
+  - _add_new_records
+  - saleor/attribute/models/base.py
+  expect_none:
+  - bulk_get_or_create
+  - bulk_update_or_create
+  - _prepare_query_for_bulk_operation
+  ground_truth: "Target: saleor/attribute/models/base.py:374 AttributeValueManager._add_new_records\n\
+    (class at line 251). No docstring. Line 377 pops \"defaults\", line 378 merges it into the\nlookup\
+    \ dict, line 381 builds self.model(**obj), line 382 appends it to objects_not_in_db,\nline 383 appends\
+    \ (index, record) to results. The callers sort results by index\n(results.sort() at lines 297 and\
+    \ 346).\nWhy unique: it is the only code that turns unmatched specs into unsaved AttributeValue\n\
+    instances. bulk_get_or_create and bulk_update_or_create are defined only in this manager,\nand both\
+    \ call it (lines 295 and 343).\nPlausible but wrong:\n- AttributeValueManager.bulk_get_or_create (line\
+    \ 270) and bulk_update_or_create (line 311):\n  the callers; they match existing rows and bulk_create\
+    \ the list.\n- AttributeValueManager._prepare_query_for_bulk_operation (line 252): builds the OR filter\n\
+    \  and temporarily removes \"defaults\".\n(also close: _is_correct_record, line 262, which compares\
+    \ a database row with one spec.)\nOverlap check (scripted): name tokens {add, new, records} plus class\
+    \ tokens {attribute,\nvalue, manager}: no overlap (exact or 5-char stem); method and class docstrings:\
+    \ none;\nbody overlap: defaults, list, model (3 of 40 words).\n"
+  max_tool_calls: 20
+- id: nav-discovery-query-doc-eviction
+  type: discovery
+  tags:
+  - discovery
+  prompt: 'Saleor keeps parsed GraphQL query documents in an in-process map limited to 1000 entries. Which
+    method, whenever an entry is stored, marks that entry as most recently used and then throws out the
+    least recently used entries until the map is back within its limit? Name the function. End your answer
+    with one line: `ANSWER: <file path>::<function name>`. Write a method as `Class.method`.'
+  expect_all:
+  - __setitem__
+  - saleor/core/utils/cache.py
+  expect_none:
+  - __getitem__
+  ground_truth: "Target: saleor/core/utils/cache.py:14 CacheDict.__setitem__ (class CacheDict(OrderedDict)\n\
+    at line 4). No docstring. Line 15 stores the item, line 16 move_to_end(key), lines 18-20\ndelete the\
+    \ first (oldest) key while len(self) > self.capacity.\nThe map is created at saleor/graphql/api.py:259\n\
+    `GraphQLCachedBackend(SaleorGraphQLBackend(), cache_map=CacheDict(1000))`; the backend (from\ngraphql-core,\
+    \ not in saleor/) writes parsed documents with cache_map[key] = ...\nWhy unique: the only capacity-based\
+    \ eviction in saleor/ (grep for move_to_end hits only\ncache.py lines 11 and 16; no popitem(last=False)\
+    \ anywhere; functools.lru_cache is used only\nin core/development/random_data.py).\nPlausible but\
+    \ wrong:\n- CacheDict.__getitem__ (line 9): refreshes recency on read but never evicts.\n- GraphQLCachedBackend\
+    \ / saleor/graphql/api.py: where the map is used, not where eviction\n  happens.\nOverlap check (scripted):\
+    \ name token {setitem} plus class tokens {cache, dict}: no overlap\n(exact or 5-char stem); method\
+    \ and class docstrings: none; body overlap: none (0/21).\n"
+  max_tool_calls: 20
+- id: nav-discovery-jsonb-operand-guard
+  type: discovery
+  tags:
+  - discovery
+  prompt: 'Saleor has a custom database expression that merges new keys into a binary document column
+    with the database''s || operator inside a single UPDATE. Before compiling, every operand is made safe:
+    a column reference is wrapped in a CASE that yields an empty object {} when the column is unset in
+    that row, a literal Python None is swapped for an empty object, and anything else passes through untouched.
+    Which method makes that per-operand decision? Name the function. End your answer with one line: `ANSWER:
+    <file path>::<function name>`. Write a method as `Class.method`.'
+  expect_all:
+  - __handle_null_value
+  - saleor/core/db/expressions.py
+  expect_none:
+  - __add_case_when
+  - resolve_expression
+  - __validate_argument
+  ground_truth: 'Target: saleor/core/db/expressions.py:66 PostgresJsonConcatenate.__handle_null_value
+
+    (class at line 5, template "%(left)s || %(right)s" at line 27). No method docstring.
+
+    Lines 67-68: an F() column reference goes to __add_case_when; lines 69-73: a Value() is
+
+    copied and a None value becomes {}; line 74: anything else is returned unchanged.
+
+    Called for both operands from resolve_expression (lines 50-51). Used for metadata updates,
+
+    e.g. saleor/graphql/meta/mutations/utils.py:86.
+
+    Why unique: the only function that picks a per-operand empty-JSON substitution
+
+    (Value({}, output_field=JSONField()) appears only in this file, at line 63 and in a comment).
+
+    Note: in source the name is not mangled; an answer written as
+
+    _PostgresJsonConcatenate__handle_null_value would fail the whole-token match.
+
+    Plausible but wrong:
+
+    - PostgresJsonConcatenate.__add_case_when (line 61): only builds the CASE for column references.
+
+    - PostgresJsonConcatenate.resolve_expression (line 46): the caller.
+
+    - PostgresJsonConcatenate.__validate_argument (line 37): type checks in __init__.
+
+    Overlap check (scripted): name tokens {handle, null, value} plus class tokens {postgres,
+
+    json, concatenate}: no overlap (exact or 5-char stem); method docstring: none; body overlap:
+
+    case, none (2 of 34 words). Info only: the CLASS docstring shares database, empty, keys,
+
+    none, update with the question; it is not the target''s docstring.
+
+    '
+  max_tool_calls: 20
+- id: nav-discovery-japan-city-rules
+  type: discovery
+  tags:
+  - discovery
+  prompt: 'Without a fix, Saleor''s address normalization would drop the city line from Japanese addresses,
+    because the per-country address rules shipped with the third-party address library leave it out of
+    the format. Which function, every time the library asks for a country''s rules, returns the library''s
+    own result but first overwrites selected keys for countries listed in Saleor''s replacement table
+    (currently the local and Latin-script format strings for Japan)? Name the function. End your answer
+    with one line: `ANSWER: <file path>::<function name>`. Write a method as `Class.method`.'
+  expect_all:
+  - patched_load_validation_data
+  - saleor/account/i18n_rules_override.py
+  expect_none:
+  - _restore_non_allowed_fields
+  - substitute_invalid_values
+  - validate_address
+  ground_truth: "Target: saleor/account/i18n_rules_override.py:18 patched_load_validation_data(country_code).\n\
+    No docstring. Line 19 calls the saved original i18naddress.load_validation_data (kept at\nline 3);\
+    \ lines 21-23 overwrite keys from COUNTRIES_RULES_OVERRIDE (line 6, \"JP\": fmt and\nlfmt); line 24\
+    \ returns the data. Installed by i18n_rules_override() (line 27, assignment at\nline 28), which is\
+    \ called at saleor/settings.py:1304 (import at line 31).\nWhy unique: the only place that changes\
+    \ i18naddress rules; load_validation_data is\nreferenced only in this file.\nPlausible but wrong:\n\
+    - CountryAwareAddressForm._restore_non_allowed_fields (saleor/account/i18n.py:181): puts back\n  original\
+    \ values for fields the country format does not allow; it does not change the rules.\n- CountryAwareAddressForm.substitute_invalid_values\
+    \ (saleor/account/i18n.py:226): maps\n  custom area names to accepted values.\n- CountryAwareAddressForm.validate_address\
+    \ (saleor/account/i18n.py:196): runs normalization.\n(i18n_rules_override is deliberately not in expect_none:\
+    \ its name is part of the correct\nfile path. An answer naming it still fails expect_all.)\nOverlap\
+    \ check (scripted): name tokens {patched, load, validation, data}: no overlap (exact or\n5-char stem);\
+    \ docstring: none; body overlap: countries, country, rules (3 of 35 words).\n"
+  max_tool_calls: 20
