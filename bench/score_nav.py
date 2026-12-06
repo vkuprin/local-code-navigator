@@ -31,7 +31,8 @@ from score import contains_token, parse_stream, task_name  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases-saleor.yaml"
-SETUPS = ("both-rule", "both", "serena", "semble", "none")
+SETUPS = ("none", "serena-forced", "semble-forced", "both-forced", "both-hook",
+          "both-rule", "both", "serena", "semble")
 ROUTE_NEUTRAL = {"ToolSearch", "Skill", "TodoWrite"}
 
 
@@ -41,9 +42,29 @@ def answer_line(answer: str) -> str | None:
     return hits[-1][len("ANSWER:"):].strip() if hits else None
 
 
+def hook_events(stream: Path) -> tuple[int, int]:
+    """Calls the plugin's hook refused, and shell commands sent with its MCP_FALLBACK=1 escape."""
+    blocked = fallback = 0
+    for line in stream.read_text(errors="replace").splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        for block in (event.get("message") or {}).get("content") or []:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "tool_use" and block.get("name") == "Bash":
+                if str((block.get("input") or {}).get("command", "")).lstrip().startswith("MCP_FALLBACK=1"):
+                    fallback += 1
+            if block.get("type") == "tool_result" and "BLOCKED by local-code-navigator" in json.dumps(block.get("content")):
+                blocked += 1
+    return blocked, fallback
+
+
 def score_trial(setup: str, trial: Path, case: dict) -> dict:
     stream = trial / "agent" / "claude-code.txt"
     run = parse_stream(stream) if stream.exists() else {"finished": False, "answer": "", "tools": []}
+    blocked, fallback = hook_events(stream) if stream.exists() else (0, 0)
     line = answer_line(run.get("answer", ""))
     want = case.get("expect_all") or []
     avoid = case.get("expect_none") or []
@@ -61,6 +82,7 @@ def score_trial(setup: str, trial: Path, case: dict) -> dict:
         "serena_calls": sum(t.startswith("mcp__serena__") for t in tools),
         "semble_calls": sum(t.startswith("mcp__semble__") for t in tools),
         "tools": tools,
+        "hook_blocked": blocked, "fallback_calls": fallback,
         "tokens_in": run.get("tokens_in"), "tokens_out": run.get("tokens_out"),
         "cost": run.get("cost"), "duration_ms": run.get("duration_ms"), "num_turns": run.get("num_turns"),
         "model": run.get("model"), "claude_code_version": run.get("claude_code_version"),
@@ -92,6 +114,8 @@ def summarize(rows: list[dict]) -> dict:
             "no_answer_line": sum(r["answer_line"] is None for r in rs),
             "runs_using_serena": sum(r["serena_calls"] > 0 for r in rs),
             "runs_using_semble": sum(r["semble_calls"] > 0 for r in rs),
+            "runs_with_hook_block": sum(r["hook_blocked"] > 0 for r in rs),
+            "runs_with_fallback": sum(r["fallback_calls"] > 0 for r in rs),
             "calls_mean": mean([r["calls"] for r in rs]),
             "minutes_mean": mean([(r["duration_ms"] or 0) / 60000 for r in rs]),
             "tokens_in_mean": mean([r["tokens_in"] for r in rs]),
@@ -128,11 +152,11 @@ def main() -> int:
     summary = summarize(rows)
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"{len(rows)} trials -> {args.out}")
-    print(f"  {'setup':10s} {'correct':>9s} " + " ".join(f"{t:>12s}" for t in summary["types"])
+    print(f"  {'setup':14s} {'correct':>9s} " + " ".join(f"{t:>12s}" for t in summary["types"])
           + f" {'calls':>6s} {'min':>5s} {'serena':>7s} {'semble':>7s} {'no-ans':>6s} {'cost':>7s}")
     for setup, s in summary["setups"].items():
         by = " ".join(f"{s['correct_by_type'][t][0]:>5d} of {s['correct_by_type'][t][1]:<3d}" for t in summary["types"])
-        print(f"  {setup:10s} {s['correct']:>3d} of {s['runs']:<3d} {by} {s['calls_mean'] or 0:>6.1f} "
+        print(f"  {setup:14s} {s['correct']:>3d} of {s['runs']:<3d} {by} {s['calls_mean'] or 0:>6.1f} "
               f"{s['minutes_mean'] or 0:>5.1f} {s['runs_using_serena']:>7d} {s['runs_using_semble']:>7d} "
               f"{s['no_answer_line']:>6d} {s['cost_total']:>7.2f}")
     return 0

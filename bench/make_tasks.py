@@ -180,6 +180,20 @@ NAV_ARMS = {
     "serena": {"servers": ("serena",), "rule": False, "image": "serena"},
     "semble": {"servers": ("semble",), "rule": False, "image": "plain"},
     "none": {"servers": (), "rule": False, "image": "plain"},
+    # Forced setups: built-in search removed (Bash, Grep, Glob), so the agent has to find
+    # code through the MCP tools. Read stays: reading a file it can name is not search.
+    "serena-forced": {"servers": ("serena",), "rule": False, "image": "serena", "no_builtin_search": True},
+    "semble-forced": {"servers": ("semble",), "rule": False, "image": "plain", "no_builtin_search": True},
+    "both-forced": {"servers": ("serena", "semble"), "rule": False, "image": "serena", "no_builtin_search": True},
+    # The plugin as shipped with its hook in block mode: grep/find/rg/fd and Grep/Glob are
+    # refused with a pointer to Serena and Semble; other shell commands still run.
+    "both-hook": {"servers": ("serena", "semble"), "rule": True, "image": "serena", "hook": "block"},
+}
+FORCED_DISALLOWED = "Bash,Grep,Glob"
+HOOK_SETTINGS = {
+    "hooks": {"PreToolUse": [{"matcher": "Grep|Glob|Bash", "hooks": [
+        {"type": "command", "command": f'"{IMAGE_PLUGIN_ROOT}/hooks/routing_reminder.py"'}]}]},
+    "env": {"LCN_ROUTING_HOOK": "block"},
 }
 NAV_BUDGET_USD = "2.00"
 NAV_TIMEOUT_SEC = 1200
@@ -221,11 +235,16 @@ docker_image = "{image}"
     shutil.rmtree(jobs, ignore_errors=True)
     jobs.mkdir()
     for arm, spec in NAV_ARMS.items():
-        kwargs: dict = {"version": CLAUDE_CODE_VERSION, "disallowed_tools": DISALLOWED_TOOLS,
+        disallowed = DISALLOWED_TOOLS + ("," + FORCED_DISALLOWED if spec.get("no_builtin_search") else "")
+        kwargs: dict = {"version": CLAUDE_CODE_VERSION, "disallowed_tools": disallowed,
                         "max_budget_usd": NAV_BUDGET_USD}
         if spec["rule"]:
             kwargs["append_system_prompt"] = skill_body()
+        if spec.get("hook"):
+            kwargs["config"] = HOOK_SETTINGS
         agent: dict = {"name": "claude-code", "model_name": MODEL, "kwargs": kwargs}
+        if spec.get("hook"):
+            agent["env"] = {"LCN_ROUTING_HOOK": spec["hook"]}
         servers = [s for s in mcp_servers(f"{IMAGE_PLUGIN_ROOT}/contexts/claude-balanced.yml")
                    if s["name"] in spec["servers"]]
         if servers:
