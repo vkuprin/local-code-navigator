@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 - 2026-12-06
+
+Major version: Serena moves to 2.x with a different default interface, and the project is now
+a benchmark first. Update with `claude plugin marketplace update vkuprin-tools` and
+`claude plugin update local-code-navigator@vkuprin-tools --scope user`.
 
 Benchmark:
 
