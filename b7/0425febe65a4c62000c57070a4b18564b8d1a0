@@ -1,0 +1,39 @@
+BENCHMARKS.md
+  s_7a857eff47c400::t_a0c4cfe9e52a2a 3-4,6-78,148-153
+CHANGELOG.md
+  s_7a857eff47c400::t_d0c0b531a5264a 3-11
+README.md
+  s_7a857eff47c400::t_5a473d7cff997c 9-12,15-16,21-24,26-40,42-46,48-58,64-65
+bench/chart_ts.py
+  s_7a857eff47c400::t_3d3280474a8c68 1-155
+docs/ts-dark.svg
+  s_7a857eff47c400::t_c862682f589fa9 1-97
+docs/ts-light.svg
+  s_7a857eff47c400::t_16aa1607b43b6d 1-97
+evals/results/2026-12-nav/runs.jsonl
+  s_7a857eff47c400::t_6a3685c84148c1 487-702
+evals/results/2026-12-nav/summary.json
+  s_7a857eff47c400::t_d9900ccce8af23 641-924,939-940
+evals/results/2026-12-ts/closed-book.jsonl
+  s_7a857eff47c400::t_fef7430b4a5548 1-16
+evals/results/2026-12-ts/runs.jsonl
+  s_7a857eff47c400::t_d3c7117bcd7265 1-315
+evals/results/2026-12-ts/summary.json
+  s_7a857eff47c400::t_ad074099c2e51b 1-551
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b70425febe65a4c62000c57070a4b18564b8d1a0",
+  "prompts": {},
+  "sessions": {
+    "s_7a857eff47c400": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18293ebf-e8e1-4dc1-8424-2558c624b323",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitaly Kuprin <vitas_s@inbox.lv>"
+    }
+  }
+}
