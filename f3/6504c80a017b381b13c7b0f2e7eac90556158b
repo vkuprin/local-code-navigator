@@ -1,0 +1,90 @@
+bench/make_tasks.py
+  s_7a857eff47c400::t_3230c6f0e2cb70 1-186
+bench/score.py
+  s_7a857eff47c400::t_ebfe4b251b6073 1-303
+  s_7a857eff47c400::t_c2433c9f625420 304-311
+.gitignore
+  s_7a857eff47c400::t_8c5f1a5a6d062a 12-16
+bench/Dockerfile
+  s_7a857eff47c400::t_a038470ef2eff0 1-31
+bench/build_image.sh
+  s_7a857eff47c400::t_41134c59350c07 1-50
+bench/jobs/baseline.yaml
+  s_7a857eff47c400::t_4dac4bd502d8ba 1-24
+bench/jobs/plugin.yaml
+  s_7a857eff47c400::t_f7fc468cc66f88 1-125
+bench/jobs/stock.yaml
+  s_7a857eff47c400::t_f7d3ee2879cea9 1-51
+bench/tasks/real-behavior-discovery/instruction.md
+  s_7a857eff47c400::t_3a787849bd549f 1
+bench/tasks/real-behavior-discovery/task.toml
+  s_7a857eff47c400::t_23a9fdf319433e 1-15
+bench/tasks/real-behavior-discovery/tests/test.sh
+  s_7a857eff47c400::t_a04f735a8beb1e 1-4
+bench/tasks/real-known-file-reasoning/instruction.md
+  s_7a857eff47c400::t_f4d20853e527e8 1
+bench/tasks/real-known-file-reasoning/task.toml
+  s_7a857eff47c400::t_b7110d433ce530 1-15
+bench/tasks/real-known-file-reasoning/tests/test.sh
+  s_7a857eff47c400::t_bf27b4f5a7fb75 1-4
+bench/tasks/real-large-file-navigation/instruction.md
+  s_7a857eff47c400::t_b7d33191acd361 1
+bench/tasks/real-large-file-navigation/task.toml
+  s_7a857eff47c400::t_8e571d47b17cd7 1-15
+bench/tasks/real-large-file-navigation/tests/test.sh
+  s_7a857eff47c400::t_f82813a4f8faa7 1-4
+bench/tasks/real-literal-string/instruction.md
+  s_7a857eff47c400::t_481d36e0188de7 1
+bench/tasks/real-literal-string/task.toml
+  s_7a857eff47c400::t_22e80704ffb15e 1-15
+bench/tasks/real-literal-string/tests/test.sh
+  s_7a857eff47c400::t_c40d55a2eeaf93 1-4
+bench/tasks/real-reference-ambiguous/instruction.md
+  s_7a857eff47c400::t_ea6d11777a5783 1
+bench/tasks/real-reference-ambiguous/task.toml
+  s_7a857eff47c400::t_b936cb01416f2f 1-15
+bench/tasks/real-reference-ambiguous/tests/test.sh
+  s_7a857eff47c400::t_f7fc335e02cb95 1-4
+bench/tasks/real-rename-with-trap/instruction.md
+  s_7a857eff47c400::t_b575945e070aaa 1
+bench/tasks/real-rename-with-trap/task.toml
+  s_7a857eff47c400::t_0c7e1b02f9f8ea 1-15
+bench/tasks/real-rename-with-trap/tests/test.sh
+  s_7a857eff47c400::t_a1ecf3f94edd1a 1-11
+bench/tasks/semble-circuit-breaker/instruction.md
+  s_7a857eff47c400::t_c3eecb8c87f5b5 1
+bench/tasks/semble-circuit-breaker/task.toml
+  s_7a857eff47c400::t_c2067a87244685 1-15
+bench/tasks/semble-circuit-breaker/tests/test.sh
+  s_7a857eff47c400::t_c885eb4c3bbe0b 1-4
+bench/tasks/semble-readonly-quota/instruction.md
+  s_7a857eff47c400::t_dfc2f5c8c8f64a 1
+bench/tasks/semble-readonly-quota/task.toml
+  s_7a857eff47c400::t_bd2e97f044067f 1-15
+bench/tasks/semble-readonly-quota/tests/test.sh
+  s_7a857eff47c400::t_49ed7be01b57d7 1-4
+bench/tasks/semble-session-age/instruction.md
+  s_7a857eff47c400::t_784c033424a059 1
+bench/tasks/semble-session-age/task.toml
+  s_7a857eff47c400::t_26e67972e60fc7 1-15
+bench/tasks/semble-session-age/tests/test.sh
+  s_7a857eff47c400::t_78cf0775760405 1-4
+bench/warm.py
+  s_7a857eff47c400::t_cb0dc396a7695c 1-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f36504c80a017b381b13c7b0f2e7eac90556158b",
+  "prompts": {},
+  "sessions": {
+    "s_7a857eff47c400": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18293ebf-e8e1-4dc1-8424-2558c624b323",
+        "model": "unknown"
+      },
+      "human_author": "Vitaly Kuprin <vitas_s@inbox.lv>"
+    }
+  }
+}
