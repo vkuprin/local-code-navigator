@@ -5,10 +5,10 @@
 Benchmark:
 
 - Add the navigation benchmark: 18 hard questions about Saleor (public, 4,378 Python files),
-  9 setups, 486 runs. Made to work through the tools (Bash, Grep and Glob removed), the agent
-  found less than with grep: Serena only 42 of 54, Semble only 44, both 40, the plugin with its
-  hook 51, grep only 54. Every wrong Serena answer had the right call sites one line too
-  early. With the tools next to grep, it called them 0 times in 216 runs. Questions are checked against the code
+  9 setups, 486 runs. With Bash, Grep and Glob removed, the right code was found in 54 of 54
+  runs with Serena (symbol tools only), 44 with Semble, 51 with both, 54 with the plugin and its
+  hook, and 54 with grep alone. Serena's caller answers had every line number one too low (0 of
+  12 exact). With the tools next to grep, the agent called them 0 times in 216 runs. Questions are checked against the code
   and filtered for answers the model knows from memory before any run
   (`bench/check_nav_cases.py`, `bench/closed_book.py`), and scored by script
   (`bench/score_nav.py`). Results in `evals/results/2026-12-nav/`, chart in the README.

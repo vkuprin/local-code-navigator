@@ -21,12 +21,12 @@ OUT = ROOT / "docs"
 
 SETUPS = [
     ("none", "grep only", "Claude Code's own tools"),
-    ("serena-forced", "Serena only", "built-in search removed"),
-    ("semble-forced", "Semble only", "built-in search removed"),
-    ("both-forced", "Serena + Semble", "built-in search removed"),
+    ("serena-forced", "Serena", "symbol tools only, no grep"),
+    ("semble-forced", "Semble", "no grep"),
+    ("both-forced", "Serena + Semble", "no grep"),
     ("both-hook", "my plugin + hook", "hook blocks grep and find"),
 ]
-TYPES = [("discovery", "find"), ("references", "callers"), ("chain", "chain"), ("impact", "impact")]
+TYPES = [("discovery", "find"), ("references", "callers"), ("references-exact", "exact line"), ("chain", "chain"), ("impact", "impact")]
 FREE = ("both-rule", "both", "serena", "semble")
 
 
@@ -38,7 +38,8 @@ def load() -> dict:
         s = summary["setups"][key]
         rs = [r for r in rows if r["setup"] == key]
         data["setups"][key] = {
-            "correct": s["correct"], "runs": s["runs"], "by_type": s["correct_by_type"],
+            "correct": s["sites_found"], "runs": s["runs"],
+            "by_type": {**s["sites_found_by_type"], "references-exact": s["correct_by_type"]["references"]},
             "mcp_per_run": statistics.fmean(r["serena_calls"] + r["semble_calls"] for r in rs),
             "median_s": statistics.median((r["duration_ms"] or 0) / 1000 for r in rs),
         }
@@ -63,8 +64,8 @@ def load() -> dict:
 
 def render(data: dict, c: dict) -> str:
     W = 900
-    left, bar_w, bh, step = 196, 230, 24, 46
-    type_x0, type_dx = left + bar_w + 92, 62
+    left, bar_w, bh, step = 196, 196, 24, 46
+    type_x0, type_dx = left + bar_w + 70, 58
     col_mcp, col_time = W - 112, W - 32
     out: list[str] = []
 
@@ -75,13 +76,14 @@ def render(data: dict, c: dict) -> str:
     st = data["setups"]
     base = st["none"]
     t(32, 44, "How well does the agent find code through Serena and Semble?", size=18, weight=600)
-    t(32, 70, f"Correct answers, of {base['runs']}: {data['cases']} hard questions x 3 runs about Saleor "
+    t(32, 70, f"Right code found, of {base['runs']}: {data['cases']} hard questions x 3 runs about Saleor "
               "(4,378 Python files). Claude Code 2.1.337, claude-sonnet-5-5.", size=13, fill=c["ink2"])
-    t(32, 90, "In the middle 3 rows the agent cannot use grep, find or any shell, so it has to go "
-              "through the MCP tools.", size=13, fill=c["ink2"])
+    t(32, 90, "In rows 2 to 4 the agent has no grep, find or shell. Grep alone was right on all 18 questions,",
+      size=13, fill=c["ink2"])
+    t(32, 110, "so this set can show where the tools hurt, not where they help.", size=13, fill=c["ink2"])
 
-    top = 132
-    t(left, top, "correct", size=12, fill=c["ink2"])
+    top = 150
+    t(left, top, "right code found", size=12, fill=c["ink2"])
     for i, (_, label) in enumerate(TYPES):
         t(type_x0 + i * type_dx, top, label, size=12, fill=c["ink2"], anchor="middle")
     t(col_mcp, top, "MCP calls", size=12, fill=c["ink2"], anchor="middle")
@@ -110,16 +112,18 @@ def render(data: dict, c: dict) -> str:
 
     fy = y + 22
     for line in (
-        f"Serena only: {data['serena_off_by_one']} of {data['serena_fails']} wrong answers had the right call sites, "
-        "each one line too early. Serena counts lines from 0.",
+        f"Serena found every caller, but it counts lines from 0 and the agent copied the numbers: "
+        f"{data['serena_off_by_one']} of {data['serena_fails']} caller answers were one line early.",
+        "Semble missed callers behind an aliased import, and the one direct call among 75 calls "
+        "of a same-named wrapper.",
         f"Plugin + hook: the agent got past the hook with its MCP_FALLBACK=1 escape in "
         f"{data['hook_fallback_runs']} of {data['hook_runs']} runs.",
-        "MCP calls: Serena and Semble calls per run, on average. Bold: below the maximum.",
+        "Found: the right sites, a line number off by 1 still counts. Exact line: callers questions "
+        "with every line exact. MCP calls: per run.",
         f"When the agent could choose (4 more setups with the tools available, {data['free_runs']} runs), "
         f"it called them in {data['free_mcp_runs']} runs and got {data['free_correct']} of "
         f"{data['free_runs']} right with grep.",
-        "Every answer ends with a line a script checks against a verified answer and look-alike decoys. "
-        "No judge.",
+        "A script checks every answer against a verified answer and look-alike decoys. No judge.",
     ):
         t(32, fy, line, size=12, fill=c["ink2"])
         fy += 18
@@ -127,9 +131,9 @@ def render(data: dict, c: dict) -> str:
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
             f'role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, '
             f'&quot;Segoe UI&quot;, Helvetica, Arial, sans-serif">\n'
-            f'<title id="title">Correct answers per setup when the agent has to use Serena or Semble</title>\n'
+            f'<title id="title">Right code found per setup when the agent has to use Serena or Semble</title>\n'
             f'<desc id="desc">' + "; ".join(
-                f"{name}: {st[k]['correct']} of {st[k]['runs']} correct" for k, name, _ in SETUPS)
+                f"{name}: {st[k]['correct']} of {st[k]['runs']} found" for k, name, _ in SETUPS)
             + '.</desc>\n'
             f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="{c["surface"]}" '
             f'stroke="{c["border"]}"/>\n')

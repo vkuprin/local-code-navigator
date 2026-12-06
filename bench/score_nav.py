@@ -7,9 +7,10 @@
 
 """Score the navigation benchmark from Harbor output. Code checks only, no judge.
 
-Each answer must end with a line `ANSWER: ...`. A run is correct when that line contains
+Each answer must end with a line `ANSWER: ...`. Rubric v1, `correct`: that line contains
 every `expect_all` token of its case and none of the `expect_none` tokens, matched as
-whole tokens. Reads bench/runs/lcn-nav-<setup>/ and writes <out>/runs.jsonl and
+whole tokens. Rubric v2 adds `sites_found`: the same, but a `path:N` call site also counts at
+N-1 or N+1, so finding the site is scored apart from reporting its exact line. Reads bench/runs/lcn-nav-<setup>/ and writes <out>/runs.jsonl and
 <out>/summary.json. Tool outputs are not written.
 
 Usage: uv run --script bench/score_nav.py [--runs bench/runs] [--out evals/results/2026-12-nav]
@@ -61,6 +62,19 @@ def hook_events(stream: Path) -> tuple[int, int]:
     return blocked, fallback
 
 
+def near(line: str, token: str) -> bool:
+    """Rubric v2 "found": a `path:N` token also matches `path:N-1` or `path:N+1`.
+
+    Separates finding the right call site from reporting its exact line. Serena reports
+    0-based lines; an agent that copies them names the right site one line early.
+    """
+    m = re.fullmatch(r"(.+\.py):(\d+)", token)
+    if not m:
+        return contains_token(line, token)
+    path, n = m.group(1), int(m.group(2))
+    return any(contains_token(line, f"{path}:{k}") for k in (n - 1, n, n + 1))
+
+
 def score_trial(setup: str, trial: Path, case: dict) -> dict:
     stream = trial / "agent" / "claude-code.txt"
     run = parse_stream(stream) if stream.exists() else {"finished": False, "answer": "", "tools": []}
@@ -73,9 +87,11 @@ def score_trial(setup: str, trial: Path, case: dict) -> dict:
     tools = run.get("tools", [])
     substantive = [t for t in tools if t not in ROUTE_NEUTRAL]
     correct = bool(run.get("finished")) and line is not None and len(found) == len(want) and not decoys
+    found_v2 = (bool(run.get("finished")) and line is not None
+                and all(near(line, t) for t in want) and not any(near(line, t) for t in avoid))
     return {
         "setup": setup, "case": case["id"], "type": case.get("type"), "trial": trial.name,
-        "correct": correct, "finished": run.get("finished"), "answer_line": line,
+        "correct": correct, "sites_found": found_v2, "finished": run.get("finished"), "answer_line": line,
         "found": len(found), "expected": len(want), "missing": [t for t in want if t not in found],
         "decoys_named": decoys,
         "calls": len(substantive),
@@ -106,6 +122,9 @@ def summarize(rows: list[dict]) -> dict:
         out["setups"][setup] = {
             "runs": len(rs),
             "correct": sum(r["correct"] for r in rs),
+            "sites_found": sum(r["sites_found"] for r in rs),
+            "sites_found_by_type": {t: [sum(r["sites_found"] for r in rs if r["type"] == t),
+                                  sum(r["type"] == t for r in rs)] for t in types},
             "correct_by_type": {t: [sum(r["correct"] for r in rs if r["type"] == t),
                                     sum(r["type"] == t for r in rs)] for t in types},
             "correct_by_case": {c: sum(r["correct"] for r in rs if r["case"] == c)
@@ -152,11 +171,11 @@ def main() -> int:
     summary = summarize(rows)
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"{len(rows)} trials -> {args.out}")
-    print(f"  {'setup':14s} {'correct':>9s} " + " ".join(f"{t:>12s}" for t in summary["types"])
+    print(f"  {'setup':14s} {'found':>9s} {'exact':>9s} " + " ".join(f"{t:>12s}" for t in summary["types"])
           + f" {'calls':>6s} {'min':>5s} {'serena':>7s} {'semble':>7s} {'no-ans':>6s} {'cost':>7s}")
     for setup, s in summary["setups"].items():
         by = " ".join(f"{s['correct_by_type'][t][0]:>5d} of {s['correct_by_type'][t][1]:<3d}" for t in summary["types"])
-        print(f"  {setup:14s} {s['correct']:>3d} of {s['runs']:<3d} {by} {s['calls_mean'] or 0:>6.1f} "
+        print(f"  {setup:14s} {s['sites_found']:>3d} of {s['runs']:<3d} {s['correct']:>3d} of {s['runs']:<3d} {by} {s['calls_mean'] or 0:>6.1f} "
               f"{s['minutes_mean'] or 0:>5.1f} {s['runs_using_serena']:>7d} {s['runs_using_semble']:>7d} "
               f"{s['no_answer_line']:>6d} {s['cost_total']:>7.2f}")
     return 0

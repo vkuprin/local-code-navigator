@@ -3,6 +3,25 @@
     "none": {
       "runs": 54,
       "correct": 54,
+      "sites_found": 54,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,
@@ -55,6 +74,25 @@
     "serena-forced": {
       "runs": 54,
       "correct": 42,
+      "sites_found": 54,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,
@@ -107,6 +145,25 @@
     "semble-forced": {
       "runs": 54,
       "correct": 44,
+      "sites_found": 44,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          6,
+          12
+        ],
+        "references": [
+          8,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,
@@ -159,6 +216,25 @@
     "both-forced": {
       "runs": 54,
       "correct": 40,
+      "sites_found": 51,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          9,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,
@@ -211,6 +287,25 @@
     "both-hook": {
       "runs": 54,
       "correct": 51,
+      "sites_found": 54,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,
@@ -263,6 +358,25 @@
     "both-rule": {
       "runs": 54,
       "correct": 54,
+      "sites_found": 54,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,
@@ -315,6 +429,25 @@
     "both": {
       "runs": 54,
       "correct": 54,
+      "sites_found": 54,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,
@@ -367,6 +500,25 @@
     "serena": {
       "runs": 54,
       "correct": 54,
+      "sites_found": 54,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,
@@ -419,6 +571,25 @@
     "semble": {
       "runs": 54,
       "correct": 54,
+      "sites_found": 54,
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
       "correct_by_type": {
         "chain": [
           12,

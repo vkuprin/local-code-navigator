@@ -25,33 +25,45 @@ In 3 setups the agent has no Bash, Grep or Glob, only Read and the MCP tools, so
 find code through Serena, Semble or both. A fourth runs the plugin as shipped with its hook
 in block mode, which refuses grep, rg, find and fd and points the agent to Serena and Semble.
 
-| setup | correct | discovery | callers | chains | impact | MCP calls per run | tool calls | median time | input tokens per run |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| grep only | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 | 2.5 | 7 s | 56,635 |
-| Serena only | 42 of 54 | 18 of 18 | 0 of 12 | 12 of 12 | 12 of 12 | 2.4 | 3.5 | 12 s | 93,494 |
-| Semble only | 44 of 54 | 18 of 18 | 8 of 12 | 12 of 12 | 6 of 12 | 2.9 | 6.8 | 12 s | 148,330 |
-| Serena + Semble | 40 of 54 | 18 of 18 | 1 of 12 | 12 of 12 | 9 of 12 | 1.8 | 2.8 | 12 s | 83,696 |
-| my plugin + hook | 51 of 54 | 18 of 18 | 9 of 12 | 12 of 12 | 12 of 12 | 1.1 | 3.4 | 11 s | 96,149 |
+Grep alone was right on all 18 questions, and every setup got every discovery and chain
+question right. So this set can show where the tools hurt, not where they help.
 
-### Why the tools lost
+Two checks, both binary (rubric v2, see below): **right code found**, where a call site
+also counts when its line number is off by 1, and **exact line**, where every line number on
+a caller question must be exact.
+
+| setup | right code found | discovery | callers | callers, exact line | chains | impact | MCP calls per run | tool calls | median time | input tokens per run |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| grep only | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 12 of 12 | 0 | 2.5 | 7 s | 56,635 |
+| Serena, symbol tools only | 54 of 54 | 18 of 18 | 12 of 12 | 0 of 12 | 12 of 12 | 12 of 12 | 2.4 | 3.5 | 12 s | 93,494 |
+| Semble | 44 of 54 | 18 of 18 | 8 of 12 | 8 of 12 | 12 of 12 | 6 of 12 | 2.9 | 6.8 | 12 s | 148,330 |
+| Serena + Semble | 51 of 54 | 18 of 18 | 12 of 12 | 1 of 12 | 12 of 12 | 9 of 12 | 1.8 | 2.8 | 12 s | 83,696 |
+| my plugin + hook | 54 of 54 | 18 of 18 | 12 of 12 | 9 of 12 | 12 of 12 | 12 of 12 | 1.1 | 3.4 | 11 s | 96,149 |
+
+With every line exact, the totals are 54, 42, 44, 40 and 51.
+
+"Serena, symbol tools only" means Serena with the plugin's context, which leaves out
+Serena's own text search and file listing because Claude Code normally has them. With
+grep removed, that leaves Serena its symbol tools. Stock Serena with its text search was
+not measured in this setup.
+
+### Why
 
 Every failed run was checked by script against its expected answer.
 
-- **Serena counts lines from 0.** All 12 failed Serena-only runs, 11 of 14 failed
-  Serena + Semble runs and all 3 failed plugin + hook runs listed the right call sites, each
-  one line too early. Serena's `find_referencing_symbols` reports 0-based lines, and the agent
-  copied them. Serena found the real callers every time; the numbers were off.
+- **Serena counts lines from 0.** All 12 Serena caller answers, 11 of the 12 caller answers
+  in Serena + Semble, and the 3 plugin + hook answers that missed the exact line named the
+  right call sites, each one line early. `find_referencing_symbols` reports 0-based lines,
+  and the agent copied them. Serena found the real callers every time.
 - **Semble finds similar code, not every caller.** On "what must change" questions it missed
   the callers in `random_data.py` that import the function as `base_generate_fake_address`,
   and the one direct call of `trigger_webhooks_async` among 75 calls of a same-named wrapper
-  method. On 4 "every caller" runs it missed call sites entirely.
+  method. On 4 caller runs it missed call sites entirely. All 3 misses of Serena + Semble
+  were the same aliased-import question, in runs that called both tools.
 - **The hook is easy to get past.** It blocked a command in all 54 runs and tells the agent
-  about `MCP_FALLBACK=1`. The agent used that escape in 25 of 54 runs. That is why plugin +
-  hook did better than the forced setups: half the time it was grep again.
-- **The tools cost more.** Semble only used 2.6x the input tokens of grep only, and 2.7
-  times as many tool calls. Every forced setup took longer.
-
-All 4 setups got every discovery and chain question right, the same as grep.
+  about `MCP_FALLBACK=1`. The agent used that escape in 25 of 54 runs.
+- **The tools cost more.** Semble used 2.6x the input tokens of grep only and 2.7x the tool
+  calls. Every forced setup took longer.
 
 ### When the agent may choose
 
@@ -81,8 +93,11 @@ correct when that line has every expected item and none of the decoys
 
 ### What this does not show
 
-- Line numbers decide the "callers" questions. If you only need to know which functions call
-  something, Serena's answers were right; read the 0 of 12 with that in mind.
+- Where the tools help. Grep was right on all 18 questions; a set where grep fails is needed
+  for that.
+- Rubric v2 ("right code found", line off by 1 allowed) was added after seeing the failures,
+  to separate finding a site from reporting its line. The v1 totals with exact lines are in
+  the table note and in `summary.json` (`correct`).
 - One agent, one model, 3 runs per question. Longer tasks, like a refactor across many files,
   might change the picture. Not measured.
 - The forced setups keep Read. Without it the agent could not open a file at all.

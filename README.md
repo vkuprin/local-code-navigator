@@ -6,53 +6,57 @@ A plugin for Claude Code and Codex. It adds two MCP servers for code navigation:
 rule that tells the agent when to use them, and when not to.
 
 It is my plugin. The question I care about: does it help an agent find the right code in a
-big project, and is the pair better than each tool alone? I measured it. In my setup the
-answer is no. With grep the agent found everything. Made to work through Serena or Semble,
-it found less.
+big project, and is the pair better than each tool alone? On my 18 hard questions grep
+alone was right every time, so this set can show where the tools hurt, not where they
+help. And it shows two things: Serena finds the right code but gives line numbers one too
+low, and Semble misses code.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/nav-dark.svg">
-  <img alt="Correct answers of 54: grep only 54, Serena only 42, Semble only 44, Serena + Semble 40, my plugin with its hook 51." src="docs/nav-light.svg">
+  <img alt="Right code found, of 54: grep only 54, Serena symbol tools only 54, Semble 44, Serena + Semble 51, my plugin with its hook 54. Exact line on caller questions: 12, 0, 8, 1 and 9 of 12." src="docs/nav-light.svg">
 </picture>
 
 ## What I measured
 
 18 hard questions about [Saleor](https://github.com/saleor/saleor), a public Python codebase
-with 4,378 files, 3 runs each, so 54 runs per setup:
+with 4,378 files, 3 runs each, so 54 runs per setup. In 3 setups the agent has no Bash, Grep
+or Glob, so it has to find code through the MCP tools.
 
-| setup | correct | what the agent has |
-|---|---:|---|
-| grep only | 54 of 54 | Claude Code's own tools |
-| Serena only | 42 of 54 | Serena; Bash, Grep and Glob removed |
-| Semble only | 44 of 54 | Semble; Bash, Grep and Glob removed |
-| Serena + Semble | 40 of 54 | both; Bash, Grep and Glob removed |
-| my plugin + hook | 51 of 54 | both, the routing rule, and the plugin's hook blocking grep and find |
+| setup | right code found | exact line, caller questions | what the agent has |
+|---|---:|---:|---|
+| grep only | 54 of 54 | 12 of 12 | Claude Code's own tools |
+| Serena, symbol tools only | 54 of 54 | 0 of 12 | Serena with the plugin's context (no text search, no file list); no Bash, Grep, Glob |
+| Semble | 44 of 54 | 8 of 12 | Semble; no Bash, Grep, Glob |
+| Serena + Semble | 51 of 54 | 1 of 12 | both; no Bash, Grep, Glob |
+| my plugin + hook | 54 of 54 | 9 of 12 | both, the routing rule, and the plugin's hook blocking grep and find |
 
-The questions are the hard kind: code described in words that are not in it, every real
-caller of a function with look-alikes around, a call chain across several files, and what
-breaks if a function changes. A script checks every answer against a verified answer and
-look-alike decoys. Questions the model could answer with no tools were dropped first.
+"Right code found" counts a call site when its line number is off by 1. "Exact line" counts
+caller answers where every line number is exact. The questions: code described in words
+that are not in it, every real caller with look-alikes around, call chains across files,
+and what must change when a function changes. A script checks every answer against a
+verified answer and look-alike decoys. Questions the model could answer with no tools were
+dropped first.
 
-Why the tools lost:
+What the failed runs show:
 
-- **Serena counts lines from 0.** Every wrong Serena-only answer had the right call sites,
-  each one line too early. Serena finds the real callers; the agent copies its line numbers.
-- **Semble finds similar code, not every caller.** On "what must change" questions it missed
-  the callers that import the function under another name, and the one direct call hidden
-  among 75 calls of a same-named wrapper.
+- **Serena finds the right callers, with the wrong line numbers.** It counts lines from 0,
+  and the agent copied the numbers: all 12 of its caller answers named the right sites, each
+  one line early.
+- **Semble misses code.** On "what must change" questions it missed the callers that import
+  the function under another name, and the one direct call hidden among 75 calls of a
+  same-named wrapper.
 - **The hook is easy to get past.** It points the agent to `MCP_FALLBACK=1`, and the agent
   used it in 25 of 54 runs to run grep anyway.
 
-And when the agent may choose, it does not choose them: in 216 more runs with the tools
-available next to grep, it called Serena or Semble 0 times and got every answer right.
+And when the agent may choose, it does not choose them: in 216 more runs with the tools next
+to grep, it called Serena or Semble 0 times and got every answer right.
 
 Full protocol, results and limits: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Should you install it
 
-Not to make the agent find code better: grep alone did better in my runs. If you use
-Serena, add 1 to every line number it gives you. Measure it on your own code first, the
-harness is below.
+Not to find more code: on these questions grep found everything. If you use Serena, add 1 to
+every line number it gives you. Measure it on your own code first, the harness is below.
 
 ## Install
 
