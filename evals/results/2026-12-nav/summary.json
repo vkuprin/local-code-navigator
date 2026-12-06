@@ -1,0 +1,268 @@
+{
+  "setups": {
+    "both-rule": {
+      "runs": 54,
+      "correct": 54,
+      "correct_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
+      "correct_by_case": {
+        "nav-chain-async-webhook-jws": 3,
+        "nav-chain-capture-giftcard-code": 3,
+        "nav-chain-complete-channel-oos-sum": 3,
+        "nav-chain-lines-add-hold-split": 3,
+        "nav-discovery-bulk-leftover-specs": 3,
+        "nav-discovery-card-hold-reset": 3,
+        "nav-discovery-japan-city-rules": 3,
+        "nav-discovery-jsonb-operand-guard": 3,
+        "nav-discovery-postcode-range-bounds": 3,
+        "nav-discovery-query-doc-eviction": 3,
+        "nav-impact-generate-fake-address": 3,
+        "nav-impact-shared-get-taxes": 3,
+        "nav-impact-trigger-webhooks-async": 3,
+        "nav-impact-webhook-otel-trace": 3,
+        "nav-references-auth-get-user": 3,
+        "nav-references-checkout-total": 3,
+        "nav-references-order-is-shipping-required": 3,
+        "nav-references-product-clean-weight": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 0,
+      "calls_mean": 2.52,
+      "minutes_mean": 0.13,
+      "tokens_in_mean": 61893.22,
+      "cost_total": 1.4387
+    },
+    "both": {
+      "runs": 54,
+      "correct": 54,
+      "correct_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
+      "correct_by_case": {
+        "nav-chain-async-webhook-jws": 3,
+        "nav-chain-capture-giftcard-code": 3,
+        "nav-chain-complete-channel-oos-sum": 3,
+        "nav-chain-lines-add-hold-split": 3,
+        "nav-discovery-bulk-leftover-specs": 3,
+        "nav-discovery-card-hold-reset": 3,
+        "nav-discovery-japan-city-rules": 3,
+        "nav-discovery-jsonb-operand-guard": 3,
+        "nav-discovery-postcode-range-bounds": 3,
+        "nav-discovery-query-doc-eviction": 3,
+        "nav-impact-generate-fake-address": 3,
+        "nav-impact-shared-get-taxes": 3,
+        "nav-impact-trigger-webhooks-async": 3,
+        "nav-impact-webhook-otel-trace": 3,
+        "nav-references-auth-get-user": 3,
+        "nav-references-checkout-total": 3,
+        "nav-references-order-is-shipping-required": 3,
+        "nav-references-product-clean-weight": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 0,
+      "calls_mean": 2.41,
+      "minutes_mean": 0.13,
+      "tokens_in_mean": 57194.98,
+      "cost_total": 1.4186
+    },
+    "serena": {
+      "runs": 54,
+      "correct": 54,
+      "correct_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
+      "correct_by_case": {
+        "nav-chain-async-webhook-jws": 3,
+        "nav-chain-capture-giftcard-code": 3,
+        "nav-chain-complete-channel-oos-sum": 3,
+        "nav-chain-lines-add-hold-split": 3,
+        "nav-discovery-bulk-leftover-specs": 3,
+        "nav-discovery-card-hold-reset": 3,
+        "nav-discovery-japan-city-rules": 3,
+        "nav-discovery-jsonb-operand-guard": 3,
+        "nav-discovery-postcode-range-bounds": 3,
+        "nav-discovery-query-doc-eviction": 3,
+        "nav-impact-generate-fake-address": 3,
+        "nav-impact-shared-get-taxes": 3,
+        "nav-impact-trigger-webhooks-async": 3,
+        "nav-impact-webhook-otel-trace": 3,
+        "nav-references-auth-get-user": 3,
+        "nav-references-checkout-total": 3,
+        "nav-references-order-is-shipping-required": 3,
+        "nav-references-product-clean-weight": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 0,
+      "calls_mean": 2.59,
+      "minutes_mean": 0.13,
+      "tokens_in_mean": 60103.07,
+      "cost_total": 1.4125
+    },
+    "semble": {
+      "runs": 54,
+      "correct": 54,
+      "correct_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
+      "correct_by_case": {
+        "nav-chain-async-webhook-jws": 3,
+        "nav-chain-capture-giftcard-code": 3,
+        "nav-chain-complete-channel-oos-sum": 3,
+        "nav-chain-lines-add-hold-split": 3,
+        "nav-discovery-bulk-leftover-specs": 3,
+        "nav-discovery-card-hold-reset": 3,
+        "nav-discovery-japan-city-rules": 3,
+        "nav-discovery-jsonb-operand-guard": 3,
+        "nav-discovery-postcode-range-bounds": 3,
+        "nav-discovery-query-doc-eviction": 3,
+        "nav-impact-generate-fake-address": 3,
+        "nav-impact-shared-get-taxes": 3,
+        "nav-impact-trigger-webhooks-async": 3,
+        "nav-impact-webhook-otel-trace": 3,
+        "nav-references-auth-get-user": 3,
+        "nav-references-checkout-total": 3,
+        "nav-references-order-is-shipping-required": 3,
+        "nav-references-product-clean-weight": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 0,
+      "calls_mean": 2.52,
+      "minutes_mean": 0.13,
+      "tokens_in_mean": 57914.46,
+      "cost_total": 1.3509
+    },
+    "none": {
+      "runs": 54,
+      "correct": 54,
+      "correct_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          12,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
+      "correct_by_case": {
+        "nav-chain-async-webhook-jws": 3,
+        "nav-chain-capture-giftcard-code": 3,
+        "nav-chain-complete-channel-oos-sum": 3,
+        "nav-chain-lines-add-hold-split": 3,
+        "nav-discovery-bulk-leftover-specs": 3,
+        "nav-discovery-card-hold-reset": 3,
+        "nav-discovery-japan-city-rules": 3,
+        "nav-discovery-jsonb-operand-guard": 3,
+        "nav-discovery-postcode-range-bounds": 3,
+        "nav-discovery-query-doc-eviction": 3,
+        "nav-impact-generate-fake-address": 3,
+        "nav-impact-shared-get-taxes": 3,
+        "nav-impact-trigger-webhooks-async": 3,
+        "nav-impact-webhook-otel-trace": 3,
+        "nav-references-auth-get-user": 3,
+        "nav-references-checkout-total": 3,
+        "nav-references-order-is-shipping-required": 3,
+        "nav-references-product-clean-weight": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 0,
+      "calls_mean": 2.48,
+      "minutes_mean": 0.13,
+      "tokens_in_mean": 56635.46,
+      "cost_total": 1.3303
+    }
+  },
+  "types": [
+    "chain",
+    "discovery",
+    "impact",
+    "references"
+  ],
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "claude_code_versions": [
+    "2.1.337"
+  ],
+  "runs_total": 270,
+  "cost_total": 6.951
+}

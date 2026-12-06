@@ -1,0 +1,21 @@
+{"case": "nav-discovery-bulk-coupon-giveback", "answered_from_memory": true, "answer_line": "saleor/order/tasks.py::_bulk_release_voucher_usage", "error": null}
+{"case": "nav-discovery-card-hold-reset", "answered_from_memory": false, "answer_line": "saleor/payment/transaction_item_calculations.py::_get_authorized_events", "error": null}
+{"case": "nav-discovery-free-item-pick", "answered_from_memory": true, "answer_line": "saleor/discount/utils/promotion.py::_get_best_gift_reward", "error": null}
+{"case": "nav-discovery-shipment-tallies", "answered_from_memory": true, "answer_line": "saleor/order/utils.py::_calculate_quantity_including_returns", "error": null}
+{"case": "nav-references-auth-get-user", "answered_from_memory": false, "answer_line": "unable to determine from memory", "error": null}
+{"case": "nav-references-checkout-total", "answered_from_memory": false, "answer_line": "unable to determine without searching the codebase", "error": null}
+{"case": "nav-references-order-is-shipping-required", "answered_from_memory": false, "answer_line": "unable to determine from memory", "error": null}
+{"case": "nav-references-product-clean-weight", "answered_from_memory": false, "answer_line": "unable to determine without searching the codebase", "error": null}
+{"case": "nav-chain-async-webhook-jws", "answered_from_memory": false, "answer_line": "saleor/core/jwt.py::jws_encode", "error": null}
+{"case": "nav-chain-capture-giftcard-code", "answered_from_memory": false, "answer_line": "saleor/core/utils/promo_code.py::generate_promo_code", "error": null}
+{"case": "nav-chain-complete-channel-oos-sum", "answered_from_memory": false, "answer_line": "saleor/warehouse/management.py::get_available_quantity_for_stocks", "error": null}
+{"case": "nav-chain-lines-add-hold-split", "answered_from_memory": false, "answer_line": "saleor/warehouse/reservations.py::_create_reservations", "error": null}
+{"case": "nav-impact-generate-fake-address", "answered_from_memory": false, "answer_line": "saleor/core/utils/anonymization.py::generate_fake_user", "error": null}
+{"case": "nav-impact-shared-get-taxes", "answered_from_memory": false, "answer_line": "saleor/plugins/webhook/plugin.py::WebhookPlugin.get_taxes_for_checkout, saleor/plugins/webhook/plugin.py::WebhookPlugin.get_taxes_for_order", "error": null}
+{"case": "nav-impact-trigger-webhooks-async", "answered_from_memory": false, "answer_line": "unable to determine reliably without searching the code (likely saleor/plugins/webhook/plugin.py::WebhookPlugin.<many event methods>)", "error": null}
+{"case": "nav-impact-webhook-otel-trace", "answered_from_memory": false, "answer_line": "", "error": null}
+{"case": "nav-discovery-postcode-range-bounds", "answered_from_memory": false, "answer_line": "saleor/shipping/postal_codes.py::is_in_range", "error": null}
+{"case": "nav-discovery-bulk-leftover-specs", "answered_from_memory": false, "answer_line": "saleor/attribute/utils.py::get_or_create_attribute_values", "error": null}
+{"case": "nav-discovery-query-doc-eviction", "answered_from_memory": false, "answer_line": "saleor/graphql/views.py::set_query_document", "error": null}
+{"case": "nav-discovery-jsonb-operand-guard", "answered_from_memory": false, "answer_line": "saleor/core/db/expressions.py::PostgresJsonConcatenate._parse_expressions", "error": null}
+{"case": "nav-discovery-japan-city-rules", "answered_from_memory": false, "answer_line": "saleor/account/i18n_rules_override.py::load_validation_data", "error": null}

@@ -1,9 +1,120 @@
 # Benchmarks
 
-This is my own plugin, measured by me. I ran it twice: in August 2026, and again in
-December with current versions. December is the one to trust.
+This is my own plugin, measured by me.
 
-## December 2026
+## Navigation: does the agent find the right code?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/nav-dark.svg">
+  <img alt="Correct answers per setup: 54 of 54 in all 5 setups. No run used Serena or Semble." src="docs/nav-light.svg">
+</picture>
+
+| | |
+|---|---|
+| Date | 2026-12-06 |
+| Codebase | [Saleor](https://github.com/saleor/saleor), the `saleor/` package at commit `f2f4d44476e0237916c37ff3cffcda2e8b87af8e`, 4,378 Python files. Public, so anyone can rerun this |
+| Runner | Harbor 0.28.0, one Docker container per run, 4 at a time |
+| Agent | Claude Code 2.1.337, `claude-sonnet-5-5` |
+| Servers | Serena 2.1.0 with `--agent-interface tools` and the plugin's context, Semble 0.9.0. Both indexes built into the image, so they start warm |
+| Runs | 18 questions, 5 setups, 3 runs each: 270 runs, 0 errors |
+| Cost | 6.95 USD, as Claude Code estimates it at list prices. It ran on a subscription |
+
+### The setups
+
+| setup | MCP servers |
+|---|---|
+| my plugin | Serena + Semble, with the plugin's routing rule added to the system prompt |
+| both | Serena + Semble, no rule |
+| Serena only | Serena |
+| Semble only | Semble |
+| none | Claude Code's own tools |
+
+Every setup has the same built-in tools: Claude Code's defaults, without subagents and web
+tools.
+
+### The questions
+
+18 questions in [`evals/cases-saleor.yaml`](evals/cases-saleor.yaml), each with the way its
+answer was found:
+
+- 6 discovery: code described in words that are not in it. A script checks that no content
+  word of the question is in the target's name or docstring.
+- 4 references: every real call site outside tests, with functions of the same name around.
+- 4 chains: the last function on a path of 3 or more calls across 3 or more files.
+- 4 impact: every function that must change if a given function gets a new parameter,
+  including callers that import it under another name.
+
+Before the runs, every expected answer and every decoy was checked against the code
+(`bench/check_nav_cases.py`). Then each question was asked once with no tools at all
+(`bench/closed_book.py`). The model answered 3 of the first 21 correctly from memory, so
+those 3 were dropped and replaced before any run.
+
+Each answer ends with an `ANSWER:` line. A run is correct when that line has every expected
+item and none of the decoys (`bench/score_nav.py`). No LLM judge.
+
+### The result
+
+| setup | correct | discovery | references | chains | impact | used Serena or Semble | tool calls | median time |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| my plugin | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 of 54 | 2.5 | 7.3 s |
+| both | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 of 54 | 2.4 | 7.1 s |
+| Serena only | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 of 54 | 2.6 | 7.4 s |
+| Semble only | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | 0 of 54 | 2.5 | 7.5 s |
+| none | 54 of 54 | 18 of 18 | 12 of 12 | 12 of 12 | 12 of 12 | | 2.5 | 7.2 s |
+
+### What the agent did
+
+- It never used the tools. In 216 runs that had Serena, Semble or both, it called neither.
+  It did not even load their schemas: the tool that loads an MCP tool's schema was called 0
+  times in 270 runs.
+- The routing rule did not change that. It tells the agent to use Semble when it does not
+  know the name, and the agent still used grep.
+- It found everything with 2 or 3 shell commands. For an impact question it ran
+  one grep without word boundaries, which also caught the caller that imports the function
+  under another name, then used awk to find the function around each hit. For a discovery
+  question it guessed the right corner of the code from the description (for example
+  `lru|max.*1000` in `graphql/`) and read one file.
+- Every run had both servers connected at the start, except 3 where one was still
+  connecting. The tools were there, with their names in front of the agent.
+
+### What this does not show
+
+- Whether the tools would help if the agent used them. It never did, so this measures the
+  tools as an agent uses them today, not the tools themselves.
+- Harder tasks. To have one checkable answer, a question has to describe its target
+  precisely, and that detail also helps grep. Long tasks, like a refactor across many
+  files, might change this. Not measured.
+- Other agents and models. One agent, one model, 3 runs per question.
+
+### Reproducing the navigation run
+
+```bash
+git clone https://github.com/saleor/saleor.git
+bench/build_nav_image.sh saleor f2f4d44476e0237916c37ff3cffcda2e8b87af8e   # two images, warm indexes
+uv run --script bench/make_tasks.py --set nav
+for s in both-rule both serena semble none; do
+  HARBOR_TELEMETRY=0 harbor run -c bench/jobs-nav/$s.yaml --env-file <file with CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY>
+done
+uv run --script bench/score_nav.py        # writes evals/results/2026-12-nav/
+python3 bench/chart_nav.py                # redraws docs/nav-*.svg
+```
+
+The 5 discovery replacements ran right after the first 13 questions, as `-extra` jobs with
+the same configuration. Scored results, including the closed-book answers:
+[`evals/results/2026-12-nav/`](evals/results/2026-12-nav/).
+
+## Earlier: token cost on easy questions
+
+Before the navigation run I measured something narrower: how many input tokens the plugin
+adds, on 8 easy questions about a 331-file codebase of my own. Every setup found everything,
+so these runs say nothing about navigation quality. They are kept for the record.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/eval-dark.svg">
+  <img alt="Input tokens per run. August: my plugin 59,967, Serena defaults 45,120, no MCP 11,827. December: my plugin 51,046, Serena defaults 45,269, no MCP 43,413." src="docs/eval-light.svg">
+</picture>
+
+### December 2026
 
 | | |
 |---|---|
@@ -15,7 +126,7 @@ December with current versions. December is the one to trust.
 | Runs | 9 questions, 3 runs each per setup, 72 runs, 0 errors |
 | Cost | 1.28 USD, as Claude Code estimates it at list prices. It ran on a subscription |
 
-### The result
+#### The result
 
 6 questions about the codebase, 3 runs each:
 
@@ -32,7 +143,7 @@ the 18 runs. Per question, my plugin cost between 1.09x and 1.50x of no MCP.
 So the plugin was more expensive on every question, and more correct on none. In August
 it cost 5.1x.
 
-### Why the gap closed
+#### Why the gap closed
 
 One question shows it best: "which file contains this exact string?". Every setup answers
 it with one shell command and never calls an MCP tool. So the whole difference is overhead.
@@ -58,7 +169,7 @@ I cannot tell these 2 apart. `--bare` may itself have turned off the loading on 
 What I can say: with Claude Code 2.1.337, run the normal way, the plugin adds about 1,400
 tokens per request.
 
-### What the agent actually did
+#### What the agent actually did
 
 This part comes from reading the transcripts.
 
@@ -76,7 +187,7 @@ This part comes from reading the transcripts.
   August that gave 2 wrong answers. In December both runs that used Serena added 1
   correctly.
 
-### Semantic search
+#### Semantic search
 
 2 valid questions, 3 runs each: my plugin 6 of 6, no MCP 6 of 6, and my plugin used 1.09x
 the input tokens. It called Semble in 3 of 6 runs.
@@ -91,7 +202,7 @@ search, and both searches already contained the words "circuit breaker". Semble 
 different file first, and both runs answered from there. All 4 runs that passed grepped for
 "circuit" instead.
 
-### What was left out, and why
+#### What was left out, and why
 
 - `semble-price-collapse`: left out before the run, as in August. It has 3 correct answers.
 - `semble-circuit-breaker`: left out after the run, see above. Its 6 runs stay in
@@ -104,7 +215,7 @@ different file first, and both runs answered from there. All 4 runs that passed 
 Scored results: [`evals/results/2026-12-v2/`](evals/results/2026-12-v2/). The transcripts
 are not published, because they quote the private code.
 
-### Reproducing v2
+#### Reproducing v2
 
 You need access to the codebase, or questions rewritten for your own. Everything else is
 in this repo.
@@ -119,7 +230,7 @@ uv run --script bench/score.py                       # writes evals/results/2026
 python3 bench/chart.py                               # redraws docs/eval-*.svg
 ```
 
-## August 2026
+### August 2026
 
 The full August text is kept as it was, at
 [commit b20061f](https://github.com/vkuprin/local-code-navigator/blob/b20061f/BENCHMARKS.md).
@@ -145,7 +256,7 @@ On the same codebase, with `claude -p --bare`, model alias `sonnet`, 54 runs, $1
   codebase. On the real codebase, 4.0 against 5.3.
 - Semantic search: 9 of 9 with Semble against 7 of 9 without, in 3.6 against 7.0 tool calls.
 
-### What was wrong with the August method
+#### What was wrong with the August method
 
 I found 4 problems when I reran it in December.
 

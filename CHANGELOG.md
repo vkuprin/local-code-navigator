@@ -4,6 +4,12 @@
 
 Benchmark:
 
+- Add the navigation benchmark: 18 hard questions about Saleor (public, 4,378 Python files),
+  5 setups (the plugin, both servers, Serena only, Semble only, none), 270 runs. Every setup
+  got 54 of 54, and no run called Serena or Semble. Questions are checked against the code
+  and filtered for answers the model knows from memory before any run
+  (`bench/check_nav_cases.py`, `bench/closed_book.py`), and scored by script
+  (`bench/score_nav.py`). Results in `evals/results/2026-12-nav/`, chart in the README.
 - Add `bench/`: the benchmark on Harbor 0.28.0, one Docker container per run. Claude Code,
   the model, Serena, Semble and the codebase commit are all pinned, every run keeps its
   full transcript, and a script does the scoring. The image build checks every expected
@@ -11,7 +17,7 @@ Benchmark:
 - Rerun the benchmark in December. The plugin used 1.18x the input tokens of no MCP, not
   5.1x, and every setup got 18 of 18. Results in `evals/results/2026-12-v2/`, details and 4
   corrections to the August run in `BENCHMARKS.md`.
-- Add a chart of both runs to the README, drawn from the result files by `bench/chart.py`.
+- Add charts drawn from the result files: `bench/chart_nav.py` (README) and `bench/chart.py` (token runs, in BENCHMARKS.md).
 - Rewrite the docs: shorter, in plain words.
 - Earlier: run the questions on a real 330-file codebase with `sonnet` (August result:
   5.1x the input tokens, 1 of 3 right on the reference question), measure my guidance

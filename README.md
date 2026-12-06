@@ -5,37 +5,49 @@ A plugin for Claude Code and Codex. It adds two MCP servers for code navigation:
 [Semble](https://github.com/MinishLab/semble) for search by meaning. It also adds a short
 rule that tells the agent when to use them, and when not to.
 
-It is my plugin, and I measured it. In my setup it does not pay off.
+It is my plugin. The question I care about: does it help an agent find the right code in a
+big project, and is the pair better than each tool alone? I measured it. In my setup the
+answer is no, and the reason is simple: the agent does not use the tools.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/eval-dark.svg">
-  <img alt="Input tokens per run. August: my plugin 59,967, Serena defaults 45,120, no MCP 11,827. December: my plugin 51,046, Serena defaults 45,269, no MCP 43,413." src="docs/eval-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/nav-dark.svg">
+  <img alt="Correct answers per setup on 18 hard navigation questions, 54 runs each: my plugin 54, both 54, Serena only 54, Semble only 54, none 54. No run used Serena or Semble." src="docs/nav-light.svg">
 </picture>
 
 ## What I measured
 
-3 setups answered the same 6 questions about a real Python codebase, 3 times each: my
-plugin, Serena with its own guidance, and Claude Code with no MCP servers.
+5 setups answered the same 18 questions about [Saleor](https://github.com/saleor/saleor),
+a public Python codebase with 4,378 files, 3 times each:
 
-- In August my plugin used 5.1x the input tokens of no MCP. In December it used 1.18x.
-- The plugin did not change. Claude Code did. It now loads MCP tool schemas only when a
-  tool is about to be used. And my August baseline ran with `--bare`, which made
-  everything else look expensive.
-- In December all 3 setups got 18 of 18 right. The plugin made no answer better.
-- The agent called the plugin's tools in 4 of 18 runs. Most of the time it found the code
-  with grep and read a few lines around it.
-- Semantic search tied plain grep on the 2 questions where it should help.
+| setup | MCP servers |
+|---|---|
+| my plugin | Serena + Semble, with the plugin's routing rule |
+| both | Serena + Semble, no rule |
+| Serena only | Serena |
+| Semble only | Semble |
+| none | Claude Code's own tools |
 
-How it was run, what the agent did in each run, and what was wrong with my August method:
+The questions are the hard kind: code described in words that are not in it, every real
+caller of a function with look-alikes around, a call chain across several files, and what
+breaks if a function changes. Every question has one checked answer, and a script checks
+each answer against it and against look-alike decoys. Questions the model could answer with
+no tools at all were dropped before the runs, 3 of 21.
+
+- Every setup got 54 of 54 right.
+- No run called Serena or Semble. The agent never even loaded their tool schemas, also in
+  the setup whose rule tells it to use Semble for exactly these questions.
+- A typical run was 2 or 3 grep commands and about 7 seconds, in every setup.
+
+So with Claude Code 2.1.337 and `claude-sonnet-5-5`, these tools did not change what the
+agent found, because it never reached for them. Full protocol, results and limits:
 [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Should you install it
 
-If you want fewer steps or better answers, probably not. On a strong model and real code
-it costs about 1.2x the input tokens, and it is not more correct.
-
-It can make sense if you want symbol lookups and search by meaning at hand anyway, and you
-are fine with the extra tokens.
+Not to make the agent find code better: in my runs it found everything without the plugin,
+and ignored the plugin when it was there. It can still make sense if you want to call Serena
+or Semble yourself, or if your agent and model behave differently from mine. Measure it on
+your own code first, the harness is below.
 
 ## Install
 
@@ -119,9 +131,10 @@ tokens, correct answers, tool calls and cost.
 The middle setup is the one people skip, and the one that matters. Beating "no tools" is
 easy. Beating the tool's own defaults is the real claim.
 
-- [`bench/`](bench/): the December version. It runs on
-  [Harbor](https://github.com/harbor-framework/harbor), one Docker container per run.
-  Commands are in "Reproducing v2" in [BENCHMARKS.md](BENCHMARKS.md).
+- [`bench/`](bench/): the current version. It runs on
+  [Harbor](https://github.com/harbor-framework/harbor), one Docker container per run, and
+  scores every answer with a script. The navigation run is `make_tasks.py --set nav`;
+  commands are in [BENCHMARKS.md](BENCHMARKS.md).
 - [`tests/routing_eval.py`](tests/routing_eval.py): the August version, with
   `claude -p --bare`. How it works, and the mistakes it made: [evals/README.md](evals/README.md).
 
