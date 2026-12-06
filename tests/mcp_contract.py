@@ -22,7 +22,7 @@ from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent / "plugins" / "local-code-navigator"
 
-SERENA_PIN = "serena-agent==1.7.0"
+SERENA_PIN = "serena-agent==2.1.0"
 
 # Serena tools that a coding client already provides. Excluding them is the whole
 # point of the custom contexts: the client's own tools stay the route for literal
@@ -115,6 +115,9 @@ def mcp_session(cmd: list[str], requests: list[dict], env: dict | None = None,
 def serena_tools(context: str) -> tuple[list[str], str]:
     cmd = [
         "uvx", "--python", "3.12", "--from", SERENA_PIN, "serena", "start-mcp-server",
+        # Serena 2.x defaults to a single `serena_repl` tool; the plugin ships the
+        # one-tool-per-operation interface, so the contract must test that one.
+        "--agent-interface", "tools",
         "--context", context, "--project", str(PLUGIN),
         "--enable-web-dashboard", "false", "--open-web-dashboard", "false",
     ]

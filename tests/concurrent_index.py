@@ -58,7 +58,7 @@ def run_one(cache: Path, repo: Path, patched: bool, idx: int) -> dict:
     if patched:
         cmd = ["uv", "run", "--python", "3.12", "--script", str(LAUNCHER)]
     else:
-        cmd = ["uv", "run", "--python", "3.12", "--with", "semble[mcp]==0.5.5",
+        cmd = ["uv", "run", "--python", "3.12", "--with", "semble[mcp]==0.9.0",
                "python", "-c", STOCK_SNIPPET]
 
     lines = [

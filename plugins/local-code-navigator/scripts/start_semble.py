@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.13"
 # dependencies = [
 #   "filelock==3.32.4",
-#   "semble[mcp]==0.5.5",
+#   "semble[mcp]==0.9.0",
 # ]
 # ///
 
@@ -28,10 +28,14 @@ builders, because the write is fast relative to the build and the window is narr
 That is a reason to keep this cheap guard, not a reason to drop it -- a narrow window
 still opens, and nothing downstream would report it.
 
-The cost of the guard is this subclass, pinned to a private API. That API already
-moved once (0.5.2 named it `_build_and_cache_index`), so the pin above is
-load-bearing and `tests/semble_api_contract.py` asserts the shape on every CI run.
-Replace this with an upstream contract as soon as one exists.
+Rechecked against 0.9.0 (2026-12-06): `SembleIndex.save()` still writes in place.
+0.9.0 now treats truncated metadata as a cache miss, which covers a killed writer but
+not two live writers interleaving, so the guard stays.
+
+The cost of the guard is this subclass, pinned to a private API. That API has moved
+twice (0.5.2 named it `_build_and_cache_index`; 0.9.0 dropped the `ref` parameter),
+so the pin above is load-bearing and `tests/semble_api_contract.py` asserts the shape
+on every CI run. Replace this with an upstream contract as soon as one exists.
 """
 
 from __future__ import annotations
@@ -61,7 +65,6 @@ class LockedIndexCache(semble_mcp._IndexCache):
     def _build_index(
         self,
         source: str,
-        ref: str | None,
         model_path: str,
         cache_key: tuple[str, tuple[Any, ...]],
     ) -> Any:
@@ -78,7 +81,7 @@ class LockedIndexCache(semble_mcp._IndexCache):
             # Semble rechecks its cache inside the lock. A process waiting here can
             # therefore load the index written by the process that acquired it first.
             with FileLock(lock_path, timeout=LOCK_TIMEOUT_SECONDS):
-                return super()._build_index(source, ref, model_path, cache_key)
+                return super()._build_index(source, model_path, cache_key)
         except Timeout:
             logger.warning(
                 "Timed out after %ss waiting for the Semble index lock at %s. "
@@ -90,7 +93,7 @@ class LockedIndexCache(semble_mcp._IndexCache):
                 lock_path,
                 source,
             )
-            return super()._build_index(source, ref, model_path, cache_key)
+            return super()._build_index(source, model_path, cache_key)
 
 
 def main() -> None:

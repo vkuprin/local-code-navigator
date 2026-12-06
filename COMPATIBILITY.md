@@ -17,6 +17,7 @@ Legend:
 | Client | Version | Install | MCP servers start | Tool surface asserted | Status |
 |---|---|---|---|---|---|
 | Claude Code | 2.1.241 | manifest validated | yes | yes, 21 tools | CI + Verified |
+| Claude Code | 2.1.337 | MCP config written by Harbor 0.28.0 in Docker (linux/arm64) | yes: both `connected` at session start in 44 of 45 plugin and stock benchmark runs; in 1 Serena was still `pending` | yes, 21 Serena + 2 Semble tools | Verified 2026-12-06 |
 | Codex CLI | 0.149.0 | yes, from a local marketplace | yes | yes, 23 tools | Verified |
 
 Claude Code manifest validation runs in CI via `claude plugin validate --strict` for
@@ -33,15 +34,15 @@ Tracked in issue #5.
 
 | Server | Pinned package | Reports itself as | Notes |
 |---|---|---|---|
-| Serena | `serena-agent==1.7.0` | `1.28.1` | Latest on PyPI as of 2026-08-24 |
-| Semble | `semble[mcp]==0.5.5` | `1.29.0` | Latest on PyPI as of 2026-08-24 |
+| Serena | `serena-agent==2.1.0` | `2.1.0` | Latest release as of 2026-12-06. Started with `--agent-interface tools`: 2.x defaults to a single `serena_repl` tool |
+| Semble | `semble[mcp]==0.9.0` | `0.9.0` | Latest on PyPI as of 2026-12-06 |
 
 The two numbers differ because the PyPI package version and the version the server
 announces over MCP are separate namespaces. Your client shows the second one.
 
 **The Semble pin is load-bearing.** `scripts/start_semble.py` overrides
-`_IndexCache._build_index`, which did not exist under 0.5.5's predecessor: 0.5.2 named
-it `_build_and_cache_index`. Python resolves the base class at import time, so a
+`_IndexCache._build_index`, a private API that has moved twice: 0.5.2 named it
+`_build_and_cache_index`, and 0.9.0 dropped its `ref` parameter. Python resolves the base class at import time, so a
 mismatched version still starts cleanly and only fails on the first search.
 `tests/semble_api_contract.py` asserts the shape in CI, including on a weekly schedule
 so upstream drift surfaces without waiting for a user to hit it. See issue #2.

@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.12,<3.13"
 # dependencies = [
-#   "semble[mcp]==0.5.5",
+#   "semble[mcp]==0.9.0",
 # ]
 # ///
 
@@ -10,7 +10,8 @@
 The launcher subclasses `semble.mcp._IndexCache` and overrides `_build_index` to
 serialize on-disk index writes across processes. That is a private API, and it has
 already moved once: semble 0.5.2 named these `_build_and_cache_index` and
-`_build_and_track`, and 0.5.5 renamed them to `_build_index` and `_build_tracked`.
+`_build_and_track`, 0.5.5 renamed them to `_build_index` and `_build_tracked`, and
+0.9.0 dropped the `ref` parameter from `_build_index`.
 
 A rename is invisible to a startup smoke test. Python resolves the base class at import
 time, so the server still starts cleanly, and the override is only reached on the first
@@ -26,7 +27,7 @@ from __future__ import annotations
 import inspect
 import sys
 
-EXPECTED_PARAMS = ["self", "source", "ref", "model_path", "cache_key"]
+EXPECTED_PARAMS = ["self", "source", "model_path", "cache_key"]
 
 failures: list[str] = []
 
