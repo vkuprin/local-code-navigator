@@ -15,7 +15,7 @@ For each expected or decoy token in evals/cases-outline.yaml:
 Discovery cases also get a word-overlap check: no content word of the question may be part
 of the target's name (camelCase split) or of the comment right above it.
 
-Usage: uv run --script bench/check_ts_cases.py <corpus root>
+Usage: uv run --script bench/check_ts_cases.py <corpus root> [cases file]
 """
 
 from __future__ import annotations
@@ -43,10 +43,11 @@ def words_of(name: str) -> set[str]:
 
 def main() -> int:
     corpus = Path(sys.argv[1])
-    if not CASES.exists():
-        print(f"no {CASES.name} yet, skipping case checks")
+    cases_file = Path(sys.argv[2]) if len(sys.argv) > 2 else CASES
+    if not cases_file.exists():
+        print(f"no {cases_file.name} yet, skipping case checks")
         return 0
-    cases = yaml.safe_load(CASES.read_text())
+    cases = yaml.safe_load(cases_file.read_text())
     failures = 0
     for case in cases:
         for token in (case.get("expect_all") or []) + (case.get("expect_none") or []):

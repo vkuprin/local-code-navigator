@@ -32,7 +32,7 @@ from score import contains_token, parse_stream, task_name  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "evals" / "cases-saleor.yaml"
-SETUPS = ("none", "serena-forced", "serena-full-forced", "semble-forced", "both-forced", "both-hook",
+SETUPS = ("none", "serena-forced", "serena-forced-rule", "serena-forced-remind", "serena-full-forced", "semble-forced", "both-forced", "both-hook",
           "both-rule", "both", "serena", "semble",
           "both-rule-eager", "both-eager", "serena-eager", "semble-eager")
 ROUTE_NEUTRAL = {"ToolSearch", "Skill", "TodoWrite"}
@@ -108,6 +108,16 @@ def score_trial(setup: str, trial: Path, case: dict) -> dict:
     }
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
+    """95% Wilson score interval for k successes in n runs, as percentages."""
+    if not n:
+        return None
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
+    return [round(100 * max(0.0, centre - half), 1), round(100 * min(1.0, centre + half), 1)]
+
+
 def mean(values: list) -> float | None:
     values = [v for v in values if v is not None]
     return round(statistics.fmean(values), 2) if values else None
@@ -124,6 +134,8 @@ def summarize(rows: list[dict]) -> dict:
             "runs": len(rs),
             "correct": sum(r["correct"] for r in rs),
             "sites_found": sum(r["sites_found"] for r in rs),
+            "sites_found_ci95": wilson(sum(r["sites_found"] for r in rs), len(rs)),
+            "correct_ci95": wilson(sum(r["correct"] for r in rs), len(rs)),
             "sites_found_by_type": {t: [sum(r["sites_found"] for r in rs if r["type"] == t),
                                   sum(r["type"] == t for r in rs)] for t in types},
             "correct_by_type": {t: [sum(r["correct"] for r in rs if r["type"] == t),

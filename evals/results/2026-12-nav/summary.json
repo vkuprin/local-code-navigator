@@ -4,6 +4,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -75,6 +83,14 @@
       "runs": 54,
       "correct": 42,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        65.1,
+        86.8
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -142,10 +158,162 @@
       "tokens_in_mean": 93494.35,
       "cost_total": 2.5427
     },
+    "serena-forced-rule": {
+      "runs": 54,
+      "correct": 50,
+      "sites_found": 53,
+      "sites_found_ci95": [
+        90.2,
+        99.7
+      ],
+      "correct_ci95": [
+        82.4,
+        97.1
+      ],
+      "sites_found_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          11,
+          12
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
+      "correct_by_type": {
+        "chain": [
+          12,
+          12
+        ],
+        "discovery": [
+          18,
+          18
+        ],
+        "impact": [
+          11,
+          12
+        ],
+        "references": [
+          9,
+          12
+        ]
+      },
+      "correct_by_case": {
+        "nav-chain-async-webhook-jws": 3,
+        "nav-chain-capture-giftcard-code": 3,
+        "nav-chain-complete-channel-oos-sum": 3,
+        "nav-chain-lines-add-hold-split": 3,
+        "nav-discovery-bulk-leftover-specs": 3,
+        "nav-discovery-card-hold-reset": 3,
+        "nav-discovery-japan-city-rules": 3,
+        "nav-discovery-jsonb-operand-guard": 3,
+        "nav-discovery-postcode-range-bounds": 3,
+        "nav-discovery-query-doc-eviction": 3,
+        "nav-impact-generate-fake-address": 2,
+        "nav-impact-shared-get-taxes": 3,
+        "nav-impact-trigger-webhooks-async": 3,
+        "nav-impact-webhook-otel-trace": 3,
+        "nav-references-auth-get-user": 2,
+        "nav-references-checkout-total": 2,
+        "nav-references-order-is-shipping-required": 3,
+        "nav-references-product-clean-weight": 2
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 49,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 3.52,
+      "minutes_mean": 0.25,
+      "tokens_in_mean": 94897.33,
+      "cost_total": 2.8844
+    },
+    "serena-forced-remind": {
+      "runs": 12,
+      "correct": 12,
+      "sites_found": 12,
+      "sites_found_ci95": [
+        75.7,
+        100.0
+      ],
+      "correct_ci95": [
+        75.7,
+        100.0
+      ],
+      "sites_found_by_type": {
+        "chain": [
+          0,
+          0
+        ],
+        "discovery": [
+          0,
+          0
+        ],
+        "impact": [
+          0,
+          0
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
+      "correct_by_type": {
+        "chain": [
+          0,
+          0
+        ],
+        "discovery": [
+          0,
+          0
+        ],
+        "impact": [
+          0,
+          0
+        ],
+        "references": [
+          12,
+          12
+        ]
+      },
+      "correct_by_case": {
+        "nav-references-auth-get-user": 3,
+        "nav-references-checkout-total": 3,
+        "nav-references-order-is-shipping-required": 3,
+        "nav-references-product-clean-weight": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 12,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 3.83,
+      "minutes_mean": 0.25,
+      "tokens_in_mean": 80814.0,
+      "cost_total": 0.6466
+    },
     "semble-forced": {
       "runs": 54,
       "correct": 44,
       "sites_found": 44,
+      "sites_found_ci95": [
+        69.2,
+        89.6
+      ],
+      "correct_ci95": [
+        69.2,
+        89.6
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -217,6 +385,14 @@
       "runs": 54,
       "correct": 40,
       "sites_found": 51,
+      "sites_found_ci95": [
+        84.9,
+        98.1
+      ],
+      "correct_ci95": [
+        61.1,
+        83.9
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -288,6 +464,14 @@
       "runs": 54,
       "correct": 51,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        84.9,
+        98.1
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -359,6 +543,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -430,6 +622,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -501,6 +701,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -572,6 +780,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -643,6 +859,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -714,6 +938,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -785,6 +1017,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -856,6 +1096,14 @@
       "runs": 54,
       "correct": 54,
       "sites_found": 54,
+      "sites_found_ci95": [
+        93.4,
+        100.0
+      ],
+      "correct_ci95": [
+        93.4,
+        100.0
+      ],
       "sites_found_by_type": {
         "chain": [
           12,
@@ -936,6 +1184,6 @@
   "claude_code_versions": [
     "2.1.337"
   ],
-  "runs_total": 702,
-  "cost_total": 28.3086
+  "runs_total": 768,
+  "cost_total": 31.8396
 }

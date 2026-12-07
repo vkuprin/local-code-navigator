@@ -39,7 +39,7 @@ def load() -> dict:
         s = summary["setups"][key]
         rs = [r for r in rows if r["setup"] == key]
         data["setups"][key] = {
-            "correct": s["sites_found"], "runs": s["runs"],
+            "correct": s["sites_found"], "runs": s["runs"], "ci": s.get("sites_found_ci95"),
             "by_type": {**s["sites_found_by_type"], "references-exact": s["correct_by_type"]["references"]},
             "mcp_per_run": statistics.fmean(r["serena_calls"] + r["semble_calls"] for r in rs),
             "median_s": statistics.median((r["duration_ms"] or 0) / 1000 for r in rs),
@@ -69,8 +69,8 @@ def load() -> dict:
 
 def render(data: dict, c: dict) -> str:
     W = 900
-    left, bar_w, bh, step = 196, 150, 24, 46
-    type_x0, type_dx = left + bar_w + 62, 64
+    left, bar_w, bh, step = 196, 130, 24, 46
+    type_x0, type_dx = left + bar_w + 96, 62
     col_mcp, col_time = W - 112, W - 32
     out: list[str] = []
 
@@ -103,6 +103,8 @@ def render(data: dict, c: dict) -> str:
         out.append(f'<path d="{bar(left, y + 3, w, bh)}" fill="{c["series"]["plugin"]}">'
                    f'<title>{escape(f"{name}: {d['correct']} of {d['runs']} correct")}</title></path>')
         t(left + w + 8, y + 20, f"{d['correct']}", size=13, weight=600)
+        if d.get("ci"):
+            t(left + w + 8, y + 33, f"{d['ci'][0]:.0f}–{d['ci'][1]:.0f}%", size=10, fill=c["ink2"])
         for i, (tkey, _) in enumerate(TYPES):
             got, total = d["by_type"].get(tkey, [0, 0])
             t(type_x0 + i * type_dx, y + 20, f"{got}/{total}", size=13,
@@ -126,7 +128,8 @@ def render(data: dict, c: dict) -> str:
         "Found: the right sites, a line number off by 1 still counts. Exact line: callers questions "
         "with every line exact. MCP calls: per run.",
 
-        "A script checks every answer against a verified answer and look-alike decoys. No judge.",
+        "Small grey numbers: 95% interval (Wilson). A script checks every answer against a verified answer "
+        "and look-alike decoys. No judge.",
     ):
         t(32, fy, line, size=12, fill=c["ink2"])
         fy += 18

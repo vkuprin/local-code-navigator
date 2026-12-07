@@ -202,19 +202,37 @@ NAV_ARMS = {
     "semble-eager": {"servers": ("semble",), "rule": False, "image": "plain",
                      "env": {"ENABLE_TOOL_SEARCH": "false"}},
 }
+NAV_ARMS["serena-forced-rule"] = {
+    # Experiment A: forced Serena plus the plugin's guidance, which says Serena's lines are
+    # 0-based and to add 1. Tests whether the rule fixes the off-by-one answers.
+    "servers": ("serena",), "rule": True, "image": "serena", "no_builtin_search": True}
+# Variant B: the same plus a PostToolUse hook that reminds the agent, right after every
+# Serena call, that the lines in that result are 0-based. Inline command, no image change.
+REMIND_SETTINGS = {"hooks": {"PostToolUse": [{"matcher": "mcp__serena__.*", "hooks": [{
+    "type": "command",
+    "command": "echo '{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", "
+               "\"additionalContext\": \"Serena counts line numbers from 0. Add 1 to every line "
+               "number in this result before you use or report it.\"}}'"}]}]}}
+NAV_ARMS["serena-forced-remind"] = {
+    "servers": ("serena",), "rule": True, "image": "serena", "no_builtin_search": True,
+    "config": REMIND_SETTINGS}
 NAV_ARMS["serena-full-forced"] = {
     # Serena with its own text search, file search and listing, still no shell (bench/contexts).
     "servers": ("serena",), "rule": False, "image": "serena", "no_builtin_search": True,
     "context": "/opt/lcn-bench/contexts/serena-full.yml"}
 NAV_SUITE = {"name": "nav", "cases": NAV_CASES, "tasks": "tasks-nav", "jobs": "jobs-nav",
              "images": NAV_IMAGES, "prefix": "lcn-nav-", "timeout": NAV_TIMEOUT_SEC,
-             "arms": [a for a in NAV_ARMS if a != "serena-full-forced"]}
+             "arms": [a for a in NAV_ARMS if a != "serena-full-forced"]}  # includes the rule and remind variants
 # TypeScript benchmark (Outline): questions built so a careful grep is likely to get them wrong.
 TS_SUITE = {"name": "ts", "cases": ROOT / "evals" / "cases-outline.yaml", "tasks": "tasks-ts",
             "jobs": "jobs-ts", "images": {"plain": "lcn-ts:410f9d2", "serena": "lcn-ts:410f9d2-serena"},
             "prefix": "lcn-ts-", "timeout": 1800,
             "arms": ["none", "serena-forced", "serena-full-forced", "semble-forced", "both-forced",
-                     "both-rule", "both-rule-eager"]}
+                     "both-rule", "both-rule-eager", "serena-forced-rule", "serena-forced-remind"]}
+# Held-out set: 8 questions written before any tuning of the guidance, run once at the end.
+TS_HOLDOUT_SUITE = {**TS_SUITE, "name": "ts-holdout", "cases": ROOT / "evals" / "cases-outline-holdout.yaml",
+                    "tasks": "tasks-ts-holdout", "jobs": "jobs-ts-holdout", "prefix": "lcn-tsh-",
+                    "arms": ["none", "serena-forced", "serena-forced-rule", "serena-forced-remind"]}
 FORCED_DISALLOWED = "Bash,Grep,Glob"
 HOOK_SETTINGS = {
     "hooks": {"PreToolUse": [{"matcher": "Grep|Glob|Bash", "hooks": [
@@ -268,6 +286,8 @@ docker_image = "{image}"
             kwargs["append_system_prompt"] = skill_body()
         if spec.get("hook"):
             kwargs["config"] = HOOK_SETTINGS
+        if spec.get("config"):
+            kwargs["config"] = spec["config"]
         agent: dict = {"name": "claude-code", "model_name": MODEL, "kwargs": kwargs}
         if spec.get("hook"):
             agent["env"] = {"LCN_ROUTING_HOOK": spec["hook"]}
@@ -290,10 +310,10 @@ docker_image = "{image}"
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--image", default="lcn-bench:668744234")
-    parser.add_argument("--set", default="v2", choices=("v2", "nav", "ts"))
+    parser.add_argument("--set", default="v2", choices=("v2", "nav", "ts", "ts-holdout"))
     args = parser.parse_args()
-    if args.set in ("nav", "ts"):
-        write_nav(NAV_SUITE if args.set == "nav" else TS_SUITE)
+    if args.set in ("nav", "ts", "ts-holdout"):
+        write_nav({"nav": NAV_SUITE, "ts": TS_SUITE, "ts-holdout": TS_HOLDOUT_SUITE}[args.set])
         return
     cases = load_cases()
     write_tasks(cases, args.image)

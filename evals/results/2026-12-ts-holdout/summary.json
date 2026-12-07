@@ -1,0 +1,228 @@
+{
+  "setups": {
+    "none": {
+      "runs": 24,
+      "correct": 24,
+      "sites_found": 24,
+      "sites_found_ci95": [
+        86.2,
+        100.0
+      ],
+      "correct_ci95": [
+        86.2,
+        100.0
+      ],
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "hold-alias-01": 3,
+        "hold-alias-02": 3,
+        "hold-alias-03": 3,
+        "hold-references-01": 3,
+        "hold-references-02": 3,
+        "hold-references-03": 3,
+        "hold-references-04": 3,
+        "hold-references-05": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 2.08,
+      "minutes_mean": 0.12,
+      "tokens_in_mean": 50947.46,
+      "cost_total": 0.6652
+    },
+    "serena-forced": {
+      "runs": 24,
+      "correct": 2,
+      "sites_found": 24,
+      "sites_found_ci95": [
+        86.2,
+        100.0
+      ],
+      "correct_ci95": [
+        2.3,
+        25.8
+      ],
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          0,
+          9
+        ],
+        "references": [
+          2,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "hold-alias-01": 0,
+        "hold-alias-02": 0,
+        "hold-alias-03": 0,
+        "hold-references-01": 0,
+        "hold-references-02": 2,
+        "hold-references-03": 0,
+        "hold-references-04": 0,
+        "hold-references-05": 0
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 24,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 1.46,
+      "minutes_mean": 0.2,
+      "tokens_in_mean": 60610.38,
+      "cost_total": 0.7295
+    },
+    "serena-forced-rule": {
+      "runs": 24,
+      "correct": 15,
+      "sites_found": 24,
+      "sites_found_ci95": [
+        86.2,
+        100.0
+      ],
+      "correct_ci95": [
+        42.7,
+        78.8
+      ],
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          6,
+          9
+        ],
+        "references": [
+          9,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "hold-alias-01": 2,
+        "hold-alias-02": 1,
+        "hold-alias-03": 3,
+        "hold-references-01": 2,
+        "hold-references-02": 3,
+        "hold-references-03": 2,
+        "hold-references-04": 2,
+        "hold-references-05": 0
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 24,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 2.88,
+      "minutes_mean": 0.22,
+      "tokens_in_mean": 67872.46,
+      "cost_total": 0.7657
+    },
+    "serena-forced-remind": {
+      "runs": 24,
+      "correct": 24,
+      "sites_found": 24,
+      "sites_found_ci95": [
+        86.2,
+        100.0
+      ],
+      "correct_ci95": [
+        86.2,
+        100.0
+      ],
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "hold-alias-01": 3,
+        "hold-alias-02": 3,
+        "hold-alias-03": 3,
+        "hold-references-01": 3,
+        "hold-references-02": 3,
+        "hold-references-03": 3,
+        "hold-references-04": 3,
+        "hold-references-05": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 24,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 3.5,
+      "minutes_mean": 0.25,
+      "tokens_in_mean": 74759.17,
+      "cost_total": 0.6588
+    }
+  },
+  "types": [
+    "alias",
+    "references"
+  ],
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "claude_code_versions": [
+    "2.1.337"
+  ],
+  "runs_total": 96,
+  "cost_total": 2.8193
+}

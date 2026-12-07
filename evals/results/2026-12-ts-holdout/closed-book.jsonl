@@ -1,0 +1,8 @@
+{"case": "hold-references-01", "answered_from_memory": false, "answer_line": "unable to determine without file access (likely candidate: plugins/azure/server/auth/azure.ts, line numbers unverified)", "error": null}
+{"case": "hold-references-02", "answered_from_memory": false, "answer_line": "unable to determine from memory", "error": null}
+{"case": "hold-references-03", "answered_from_memory": false, "answer_line": "unable to verify without tool access (likely plugins/gitlab/server/auth/gitlab.ts and plugins/gitlab/server/gitlab.ts, line numbers unknown)", "error": null}
+{"case": "hold-references-04", "answered_from_memory": false, "answer_line": "plugins/slack/server/api/hooks.ts:<line unverified>", "error": null}
+{"case": "hold-references-05", "answered_from_memory": false, "answer_line": "(unable to determine without searching the code)", "error": null}
+{"case": "hold-alias-01", "answered_from_memory": false, "answer_line": "server/queues/processors/WebsocketsProcessor.ts:(line numbers not verifiable from memory)", "error": null}
+{"case": "hold-alias-02", "answered_from_memory": false, "answer_line": "plugins/azure/server/auth/azure.ts:?, plugins/discord/server/auth/discord.ts:?, plugins/google/server/auth/google.ts:?, plugins/oidc/server/auth/oidc.ts:?, plugins/slack/server/auth/slack.ts:?", "error": null}
+{"case": "hold-alias-03", "answered_from_memory": false, "answer_line": "", "error": null}

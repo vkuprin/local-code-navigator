@@ -1,0 +1,347 @@
+# HELD-OUT TypeScript navigation cases over Outline at commit
+# 410f9d2ce2b192a2d84970ffff596357eb70f064. Written 2026-12-07, to be run exactly once
+# against the tuned setup. No target overlaps evals/cases-outline.yaml.
+# Ground truth: lcn-tsrefs:5.9.3 (TypeScript 5.9.3 language service, corpus tsconfig.json),
+# every line re-read with sed -n. Ids are numbered on purpose so a listing of ids does not
+# reveal the targets.
+
+- id: hold-references-01
+  type: references
+  tags: [references, holdout]
+  prompt: >-
+    In this Outline codebase (TypeScript), find every call site of the exported function
+    `request` declared as `export async function request<T = JwtPayload>(` in
+    `server/utils/passport.ts`. Count only calls that resolve to this exact function,
+    however it is imported; calls to any other function or method named `request` do not
+    count. Report call sites outside tests (a test file has `/test/`, `__tests__` or
+    `__mocks__` in its path, or `.test.` or `.spec.` in its file name). Do not list the
+    definition or import lines; for each call give the line on which the name `request`
+    appears.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.
+  expect_all: ["plugins/azure/server/auth/azure.ts:69", "plugins/azure/server/auth/azure.ts:72", "plugins/discord/server/auth/discord.ts:80", "plugins/discord/server/auth/discord.ts:116", "plugins/discord/server/auth/discord.ts:158", "plugins/oidc/server/auth/oidcRouter.ts:94"]
+  expect_none: ["plugins/slack/server/slack.ts:100", "plugins/granola/server/granola.ts:111", "plugins/gitlab/server/gitlab.ts:150", "plugins/gitea/server/gitea.ts:91"]
+  ground_truth: |
+    Command:
+      docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs server/utils/passport.ts request
+    Output (no test refs at all), definition and import specifiers dropped:
+      plugins/azure/server/auth/azure.ts:69 ref request("GET", `https://graph.microsoft.com/v1.0/me`, accessToken),
+      plugins/azure/server/auth/azure.ts:72 ref request(
+      plugins/discord/server/auth/discord.ts:80 ref const profile: RESTGetAPICurrentUserResult = await request(
+      plugins/discord/server/auth/discord.ts:116 ref const guilds: RESTGetAPICurrentUserGuildsResult = await request(
+      plugins/discord/server/auth/discord.ts:158 ref await request(
+      plugins/oidc/server/auth/oidcRouter.ts:94 ref const profile = await request(
+    Dropped import lines: azure.ts:16, discord.ts:27, oidcRouter.ts:23 (each `request,` inside a
+    multi-line `import { ... } from "@server/utils/passport"`). Definition: server/utils/passport.ts:247.
+    azure.ts:69 and :72 are the two elements of one Promise.all (profile and organization).
+    Each line read with sed -n. Non-test grep of a bare `request(` (no `.` before it) in server/
+    and plugins/ returns these 6 calls, slack.ts:100, the definitions slack.ts:51 and
+    granola.ts:271, and one string (server/mcp/tools/attachments.ts:36); every other call there is
+    `this.request(` or `octokit.request(`. The bare `request()` calls in app/ are local variables
+    returned by the useRequest-style hooks.
+    Same-name definitions (6 in total, 5 besides the target):
+      plugins/slack/server/slack.ts:51 export async function request (module function)
+      plugins/granola/server/granola.ts:271 Granola.request (private static)
+      plugins/gitlab/server/gitlab.ts:443 GitLab.request (private static)
+      plugins/gitea/server/gitea.ts:344 Gitea.request (private static)
+      app/stores/UnfurlsStore.ts:77 UnfurlsStore#request (private arrow property)
+    Decoys (each confirmed in the refs output of its own declaration):
+      plugins/slack/server/slack.ts:100 `return request("oauth.access", {`: a bare call with the same
+        text shape, bound to slack.ts's own `request` (refs plugins/slack/server/slack.ts request).
+      plugins/granola/server/granola.ts:111 `this.request(...)` -> Granola.request.
+      plugins/gitlab/server/gitlab.ts:150 `this.request({` -> GitLab.request.
+      plugins/gitea/server/gitea.ts:91 `this.request({` -> Gitea.request.
+    Trap: three plugin auth files and the Slack client all call a bare `request(`; only the
+    import block tells which module it comes from.
+  max_tool_calls: 30
+
+- id: hold-references-02
+  type: references
+  tags: [references, holdout]
+  prompt: >-
+    In this Outline codebase (TypeScript), find every call site of the static method
+    `PdfConverter.toMarkdown` declared as
+    `public static async toMarkdown(content: Buffer | string): Promise<string>` in
+    `server/converters/PdfConverter.ts`. Count only calls that resolve to this exact
+    method; calls to any other function or method named `toMarkdown` do not count. Report
+    call sites outside tests (a test file has `/test/`, `__tests__` or `__mocks__` in its
+    path, or `.test.` or `.spec.` in its file name). Do not list the definition or import
+    lines; for each call give the line on which the name `toMarkdown` appears.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.
+  expect_all: ["server/converters/DocumentConverter.ts:255", "server/converters/DocumentConverter.ts:270"]
+  expect_none: ["server/converters/DocumentConverter.ts:266", "server/mcp/tools/comments.ts:38", "server/models/Collection.ts:392", "server/routes/api/documents/documents.ts:927"]
+  ground_truth: |
+    Command:
+      docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs server/converters/PdfConverter.ts PdfConverter.toMarkdown
+    Output, definition dropped and 6 test refs dropped (all in server/converters/PdfConverter.test.ts):
+      server/converters/DocumentConverter.ts:255 ref return (await this.pdf()).toMarkdown(content);
+      server/converters/DocumentConverter.ts:270 ref return (await this.pdf()).toMarkdown(content);
+    Definition: server/converters/PdfConverter.ts:21. Both calls are in
+    DocumentConverter.convertToMarkdown (line 239): 255 is the `application/pdf` mime branch,
+    270 the `.pdf` extension fallback. The receiver is `(await this.pdf())`, and the private
+    static `pdf()` returns `(await import("./PdfConverter")).PdfConverter`, so the class name never
+    appears at the call. Each line read with sed -n; non-test grep `toMarkdown(` checked line by line.
+    Same-name definitions (toMarkdown is defined in many places; 5 besides the target in server/ alone):
+      server/converters/CsvConverter.ts:16, server/converters/TextPackConverter.ts:103,
+      server/models/Comment.ts:276 Comment#toMarkdown, server/models/helpers/DocumentHelper.tsx:393,
+      server/routes/api/documents/documents.ts:908 local `const toMarkdown = async () =>`,
+      plus the toMarkdown methods of the editor nodes and marks in shared/editor/.
+    Decoys (each confirmed in the refs output of its own declaration):
+      server/converters/DocumentConverter.ts:266 `(await this.csv()).toMarkdown(content)` -> CsvConverter
+        (identical shape, same switch, 4 lines above a real call).
+      server/mcp/tools/comments.ts:38 `comment.toMarkdown()` -> Comment#toMarkdown.
+      server/models/Collection.ts:392 `DocumentHelper.toMarkdown(model, ...)` -> DocumentHelper.toMarkdown.
+      server/routes/api/documents/documents.ts:927 `await toMarkdown()` -> local const at line 908.
+    Not used as decoys because they are only 2 lines from a real call: DocumentConverter.ts:253
+    (csv) and :268 (textPack).
+    Trap: grep `PdfConverter.toMarkdown` finds no call; grep `toMarkdown(` returns 5 identical-looking
+    converter calls in one switch, and only the `this.pdf()` receiver tells them apart.
+  max_tool_calls: 30
+
+- id: hold-references-03
+  type: references
+  tags: [references, holdout]
+  prompt: >-
+    In this Outline codebase (TypeScript), find every call site of the static method
+    `GitLabUtils.callbackUrl` declared as `public static callbackUrl(` in
+    `plugins/gitlab/shared/GitLabUtils.ts`. Count only calls that resolve to this exact
+    method; calls to any other function or method named `callbackUrl` do not count. Report
+    call sites outside tests (a test file has `/test/`, `__tests__` or `__mocks__` in its
+    path, or `.test.` or `.spec.` in its file name). Do not list the definition or import
+    lines; for each call give the line on which the name `callbackUrl` appears.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.
+  expect_all: ["plugins/gitlab/shared/GitLabUtils.ts:112", "plugins/gitlab/server/gitlab.ts:419", "plugins/gitlab/server/gitlab.ts:485", "plugins/gitlab/server/api/gitlab.ts:146"]
+  expect_none: ["plugins/gitea/shared/GiteaUtils.ts:128", "plugins/linear/shared/LinearUtils.ts:73", "plugins/gitea/server/gitea.ts:294", "plugins/gitea/server/api/gitea.ts:115"]
+  ground_truth: |
+    Command:
+      docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs plugins/gitlab/shared/GitLabUtils.ts GitLabUtils.callbackUrl
+    Output (no test refs at all), definition dropped:
+      plugins/gitlab/shared/GitLabUtils.ts:112 ref redirect_uri: this.callbackUrl(),
+      plugins/gitlab/server/gitlab.ts:419 ref redirect_uri: GitLabUtils.callbackUrl(),
+      plugins/gitlab/server/gitlab.ts:485 ref redirect_uri: GitLabUtils.callbackUrl(),
+      plugins/gitlab/server/api/gitlab.ts:146 ref GitLabUtils.callbackUrl({
+    Definition: plugins/gitlab/shared/GitLabUtils.ts:85. Line 112 is inside the static
+    GitLabUtils.authUrl (line 105), so `this` is the GitLabUtils class. gitlab.ts:419 is in
+    GitLab.oauthAccess, gitlab.ts:485 in GitLab.refreshToken, api/gitlab.ts:146 in the
+    getRedirectPath callback of the gitlab.callback route. Each line read with sed -n; non-test
+    grep `callbackUrl` in plugins/ checked line by line.
+    Same-name definitions (7 in total, 6 besides the target): static callbackUrl in
+    LinearUtils.ts:59, NotionUtils.ts:44, GiteaUtils.ts:101, GitHubUtils.ts:31, FigmaUtils.ts:38,
+    SlackUtils.ts:47 (each under plugins/<name>/shared/).
+    Decoys (each confirmed in the refs output of its own declaration):
+      plugins/gitea/shared/GiteaUtils.ts:128 `redirect_uri: this.callbackUrl(),` -> GiteaUtils.callbackUrl
+      plugins/linear/shared/LinearUtils.ts:73 `redirect_uri: this.callbackUrl(),` -> LinearUtils.callbackUrl
+        (both character-for-character identical to the real call at GitLabUtils.ts:112).
+      plugins/gitea/server/gitea.ts:294 `GiteaUtils.callbackUrl()` and
+      plugins/gitea/server/api/gitea.ts:115 `GiteaUtils.callbackUrl({` -> GiteaUtils.callbackUrl.
+    Trap: grep `GitLabUtils.callbackUrl` misses the `this.callbackUrl()` call at line 112; grep
+    `this.callbackUrl()` returns 6 identical lines, one per plugin Utils class.
+  max_tool_calls: 30
+
+- id: hold-references-04
+  type: references
+  tags: [references, holdout]
+  prompt: >-
+    In this Outline codebase (TypeScript), find every call site of the exported function
+    `oauthAccess` declared as `export async function oauthAccess(` in
+    `plugins/slack/server/slack.ts`. Count only calls that resolve to this exact function,
+    however its module is imported; calls to any other function or method named
+    `oauthAccess` do not count. Report call sites outside tests (a test file has `/test/`,
+    `__tests__` or `__mocks__` in its path, or `.test.` or `.spec.` in its file name). Do not
+    list the definition or import lines; for each call give the line on which the name
+    `oauthAccess` appears.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.
+  expect_all: ["plugins/slack/server/auth/slack.ts:185", "plugins/slack/server/auth/slack.ts:223", "plugins/slack/server/auth/slack.ts:255"]
+  expect_none: ["plugins/linear/server/api/linear.ts:63", "plugins/notion/server/api/notion.ts:55", "plugins/figma/server/api/figma.ts:60", "plugins/gitlab/server/api/gitlab.ts:201"]
+  ground_truth: |
+    Command:
+      docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs plugins/slack/server/slack.ts oauthAccess
+    Output (no test refs at all), definition dropped:
+      plugins/slack/server/auth/slack.ts:185 ref const data = await Slack.oauthAccess(code!, SlackUtils.connectUrl());
+      plugins/slack/server/auth/slack.ts:223 ref const data = await Slack.oauthAccess(code!, SlackUtils.connectUrl());
+      plugins/slack/server/auth/slack.ts:255 ref const data = await Slack.oauthAccess(code!, SlackUtils.connectUrl());
+    Definition: plugins/slack/server/slack.ts:96, a module-level function, not a class member.
+    auth/slack.ts:34 imports the module as a namespace, `import * as Slack from "../slack";`,
+    so the calls read like a static method of a class named Slack (there is none).
+    Each line read with sed -n; non-test grep `oauthAccess` checked line by line (it also shows
+    plugins/slack/server/api/hooks.ts imports `* as Slack` but never calls oauthAccess).
+    Same-name definitions (6 in total, 5 besides the target), all static class methods:
+      plugins/linear/server/linear.ts:38 Linear.oauthAccess, plugins/notion/server/notion.ts:227
+      NotionClient.oauthAccess, plugins/figma/server/figma.ts:54 Figma.oauthAccess,
+      plugins/gitlab/server/gitlab.ts:403 GitLab.oauthAccess, plugins/gitea/server/gitea.ts:278
+      Gitea.oauthAccess.
+    Decoys (each confirmed in the refs output of its own declaration):
+      plugins/linear/server/api/linear.ts:63 `Linear.oauthAccess(code!)` -> Linear.oauthAccess
+      plugins/notion/server/api/notion.ts:55 `NotionClient.oauthAccess(code!)` -> NotionClient.oauthAccess
+      plugins/figma/server/api/figma.ts:60 `Figma.oauthAccess(code!)` -> Figma.oauthAccess
+      plugins/gitlab/server/api/gitlab.ts:201 `GitLab.oauthAccess({` -> GitLab.oauthAccess
+    Trap: `X.oauthAccess(` has the same shape in every plugin; only the Slack one is a module
+    function reached through a namespace import.
+  max_tool_calls: 30
+
+- id: hold-references-05
+  type: references
+  tags: [references, holdout]
+  prompt: >-
+    In this Outline codebase (TypeScript), find every call site of the static method
+    `Collection.findAllWithCtx` declared as `static async findAllWithCtx(` in
+    `server/models/Collection.ts`. Count only calls that resolve to this exact method;
+    calls to any other function or method named `findAllWithCtx` do not count. Report call
+    sites outside tests (a test file has `/test/`, `__tests__` or `__mocks__` in its path, or
+    `.test.` or `.spec.` in its file name). Do not list the definition or import lines; for
+    each call give the line on which the name `findAllWithCtx` appears.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.
+  expect_all: ["server/mcp/util.ts:314", "server/mcp/tools/collections.ts:113", "server/routes/api/collections/collections.ts:865", "plugins/search-postgres/server/PostgresSearchProvider.ts:345"]
+  expect_none: ["plugins/search-postgres/server/PostgresSearchProvider.ts:325", "plugins/search-postgres/server/PostgresSearchProvider.ts:384", "server/mcp/tools/templates.ts:107", "server/mcp/tools/comments.ts:131"]
+  ground_truth: |
+    Command:
+      docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs server/models/Collection.ts Collection.findAllWithCtx
+    Output (no test refs at all), definition dropped:
+      server/routes/api/collections/collections.ts:865 ref Collection.findAllWithCtx(ctx, {
+      server/mcp/util.ts:314 ref const collections = await Collection.findAllWithCtx(ctx, {
+      server/mcp/tools/collections.ts:113 ref Collection.findAllWithCtx(buildAPIContext(extra), {
+      plugins/search-postgres/server/PostgresSearchProvider.ts:345 ref return Collection.findAllWithCtx(createContext({ user }), {
+    Definition: server/models/Collection.ts:929. One reference group; Template, Document and
+    Comment declare their own static findAllWithCtx, they do not inherit Collection's. Each line
+    read with sed -n; non-test grep `findAllWithCtx` (26 lines: 4 definitions, 22 calls) checked
+    line by line, no call goes through `this.` or an alias of Collection.
+    Same-name definitions (4 in total, 3 besides the target):
+      server/models/Template.ts:237, server/models/Document.ts:918, server/models/Comment.ts:117.
+    Decoys (each confirmed in the refs output of its own declaration):
+      plugins/search-postgres/server/PostgresSearchProvider.ts:325 and :384
+        `Document.findAllWithCtx(createContext({ user }), {` -> Document.findAllWithCtx, same file and
+        same argument shape as the real call at :345.
+      server/mcp/tools/templates.ts:107 `Template.findAllWithCtx(` -> Template.findAllWithCtx.
+      server/mcp/tools/comments.ts:131 `Comment.findAllWithCtx(` -> Comment.findAllWithCtx.
+    Trap: grep `findAllWithCtx(` returns 22 non-test calls; 14 are Document's, and the MCP code
+    (server/mcp/) calls all four classes' versions side by side.
+  max_tool_calls: 30
+
+- id: hold-alias-01
+  type: alias
+  tags: [alias, holdout]
+  prompt: >-
+    In this Outline codebase (TypeScript), `server/presenters/collection.ts` default-exports
+    a function declared as `export default async function presentCollection(`. Find every
+    place in files outside `server/routes/` where this exported function is used (called or
+    passed as a value). It can reach a file in any way: imported directly, imported through
+    another module that re-exports it, or imported under a different local name. Other
+    functions that happen to be named `presentCollection` do not count. Report uses outside
+    tests (a test file has `/test/`, `__tests__` or `__mocks__` in its path, or `.test.` or
+    `.spec.` in its file name). Do not list import or export/re-export statements or the
+    definition; give the line of each use.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.
+  expect_all: ["server/mcp/tools/collections.ts:38", "plugins/webhooks/server/tasks/DeliverWebhookTask.ts:567", "plugins/webhooks/server/tasks/DeliverWebhookTask.ts:599", "plugins/webhooks/server/tasks/DeliverWebhookTask.ts:633", "server/queues/processors/WebsocketsProcessor.ts:366", "server/queues/processors/WebsocketsProcessor.ts:381", "server/queues/tasks/ExportJSONTask.ts:88"]
+  expect_none: ["server/mcp/tools/collections.ts:149", "server/mcp/tools/fetch.ts:230", "server/queues/processors/WebsocketsProcessor.ts:25", "server/presenters/index.ts:43"]
+  ground_truth: |
+    Command:
+      docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs server/presenters/collection.ts presentCollection
+    The full output has 29 non-definition ref lines and no test files: 19 uses and 10
+    import/export lines (mcp/tools/collections.ts:9 is listed twice). 12 of the uses are under
+    server/routes/ (collections.ts x10, shares.ts:85, suggestions.ts:169) and are out of scope.
+    Kept here, the lines outside server/routes/:
+      server/presenters/index.ts:5 ref import presentCollection from "./collection";       (import, excluded)
+      server/presenters/index.ts:43 ref presentCollection,                                 (re-export, excluded)
+      server/mcp/tools/collections.ts:9 ref import { presentCollection as presentCollectionBase } from "@server/presenters";  (import, excluded)
+      server/mcp/tools/collections.ts:38 ref ...(await presentCollectionBase(undefined, collection, {
+      plugins/webhooks/server/tasks/DeliverWebhookTask.ts:31 ref presentCollection,        (import, excluded)
+      plugins/webhooks/server/tasks/DeliverWebhookTask.ts:567 ref const collection = model && (await presentCollection(undefined, model));
+      plugins/webhooks/server/tasks/DeliverWebhookTask.ts:599 ref model && (await presentCollection(undefined, model.collection!));
+      plugins/webhooks/server/tasks/DeliverWebhookTask.ts:633 ref model && (await presentCollection(undefined, model.collection!));
+      server/queues/processors/WebsocketsProcessor.ts:25 ref presentCollection,           (import, excluded)
+      server/queues/processors/WebsocketsProcessor.ts:366 ref .emit(event.name, await presentCollection(undefined, collection));
+      server/queues/processors/WebsocketsProcessor.ts:381 ref .emit(event.name, await presentCollection(undefined, collection));
+      server/queues/tasks/ExportJSONTask.ts:11 ref import { presentAttachment, presentCollection } from "@server/presenters";  (import, excluded)
+      server/queues/tasks/ExportJSONTask.ts:88 ref ...(omit(await presentCollection(undefined, collection), [
+    Paths: every importer goes through the re-export in server/presenters/index.ts (import at :5,
+    `export { ... presentCollection ... }` at :43). server/mcp/tools/collections.ts imports it as
+    presentCollectionBase and then declares its OWN `export async function presentCollection(collection)`
+    at line 36, a wrapper whose body (line 38) is the real use. Each line read with sed -n;
+    non-test grep -rnw 'presentCollection|presentCollectionBase' cross-checked.
+    Same-name definitions: server/presenters/collection.ts:20 (target) and
+    server/mcp/tools/collections.ts:36 (the MCP wrapper, a different binding).
+    Decoys:
+      server/mcp/tools/collections.ts:149 `await presentCollection(collection)` and
+      server/mcp/tools/fetch.ts:230 `presentCollection(collection),` (fetch.ts:16 imports it from
+      "./collections"): calls of the MCP wrapper, confirmed by
+      refs server/mcp/tools/collections.ts presentCollection; not in the target's refs.
+      server/queues/processors/WebsocketsProcessor.ts:25 and server/presenters/index.ts:43: a bare
+      `presentCollection,` line that is an import specifier / re-export, excluded by the prompt.
+    Not used as a decoy: the wrapper's declaration at collections.ts:36, 2 lines from the real use at :38.
+    Trap: grep -w presentCollection outside server/routes/ returns the 2 wrapper calls with the
+    same name and misses the real use spelled presentCollectionBase.
+  max_tool_calls: 30
+
+- id: hold-alias-02
+  type: alias
+  tags: [alias, holdout]
+  prompt: >-
+    In this Outline codebase (TypeScript), `server/middlewares/passport.ts` default-exports a
+    function declared as `export default function createMiddleware(providerName: string)`.
+    Find every place outside tests where this exported function itself is used (called or
+    passed as a value), under whatever local name it is imported. Count only references to
+    this exported function binding; other bindings do not count, whatever their name. A test
+    file has `/test/`, `__tests__` or `__mocks__` in its path, or `.test.` or `.spec.` in its
+    file name. Do not list import lines or the definition; give the line of each use.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.
+  expect_all: ["plugins/azure/server/auth/azure.ts:177", "plugins/discord/server/auth/discord.ts:237", "plugins/google/server/auth/google.ts:189", "plugins/oidc/server/auth/oidcRouter.ts:242", "plugins/slack/server/auth/slack.ts:140"]
+  expect_none: ["server/middlewares/passport.ts:54", "plugins/azure/server/auth/azure.ts:11", "plugins/oidc/server/auth/oidcRouter.ts:14"]
+  ground_truth: |
+    Command:
+      docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs server/middlewares/passport.ts createMiddleware
+    Output (no test refs at all), definition dropped:
+      plugins/azure/server/auth/azure.ts:11 ref import passportMiddleware from "@server/middlewares/passport";     (import, excluded)
+      plugins/azure/server/auth/azure.ts:177 ref router.get(`${config.id}.callback`, passportMiddleware(config.id));
+      plugins/discord/server/auth/discord.ts:19 ref import passportMiddleware from "@server/middlewares/passport"; (import, excluded)
+      plugins/discord/server/auth/discord.ts:237 ref router.get(`${config.id}.callback`, passportMiddleware(config.id));
+      plugins/google/server/auth/google.ts:12 ref import passportMiddleware from "@server/middlewares/passport";   (import, excluded)
+      plugins/google/server/auth/google.ts:189 ref router.get(`${config.id}.callback`, passportMiddleware(config.id));
+      plugins/oidc/server/auth/oidcRouter.ts:14 ref import passportMiddleware from "@server/middlewares/passport"; (import, excluded)
+      plugins/oidc/server/auth/oidcRouter.ts:242 ref passportMiddleware(config.id)
+      plugins/slack/server/auth/slack.ts:12 ref import passportMiddleware from "@server/middlewares/passport";     (import, excluded)
+      plugins/slack/server/auth/slack.ts:140 ref router.get("slack.callback", passportMiddleware(providerName));
+    Definition: server/middlewares/passport.ts:53. All five importers rename the default export to
+    passportMiddleware. oidcRouter.ts:242 is the third argument of a multi-line router.register(...)
+    call that starts at line 239. Each line read with sed -n; non-test grep -rnw
+    'createMiddleware|passportMiddleware' returns exactly these lines plus passport.ts:53-54.
+    Decoys:
+      server/middlewares/passport.ts:54 `return function passportMiddleware(ctx: AppContext) {`: the inner
+      function that createMiddleware returns. It carries the importers' local name but is a different
+      binding, and its line is a declaration, not a use.
+      plugins/azure/server/auth/azure.ts:11 and plugins/oidc/server/auth/oidcRouter.ts:14: import lines.
+    Trap: grep for createMiddleware finds only the definition; the only way in is the default import
+    under another name.
+  max_tool_calls: 30
+
+- id: hold-alias-03
+  type: alias
+  tags: [alias, holdout]
+  prompt: >-
+    In this Outline codebase (TypeScript), `server/models/helpers/owners.ts` exports a
+    function declared as `export async function resolveOwnerIds(`. Find every place outside
+    tests where this exported function is used (called or passed as a value), however it is
+    imported (including under a different local name). Other functions do not count, even
+    with a similar name. A test file has `/test/`, `__tests__` or `__mocks__` in its path, or
+    `.test.` or `.spec.` in its file name. Do not list import lines or the definition; give
+    the line of each use.
+    End your answer with one line: `ANSWER: ` followed by every call site as `<file path>:<line>`, comma-separated.
+  expect_all: ["server/models/Collection.ts:1202", "server/models/Document.ts:1283"]
+  expect_none: ["server/models/Collection.ts:90", "server/models/Document.ts:89", "server/models/helpers/owners.ts:71"]
+  ground_truth: |
+    Command:
+      docker run --rm -v <corpus>:/app:ro lcn-tsrefs:5.9.3 refs server/models/helpers/owners.ts resolveOwnerIds
+    Output (no test refs at all), definition dropped; the import specifiers appear twice, once per
+    reference group:
+      server/models/Collection.ts:90 ref resolveOwnerIds as resolveRequestedOwnerIds,   (import, excluded)
+      server/models/Document.ts:89 ref resolveOwnerIds as resolveRequestedOwnerIds,     (import, excluded)
+      server/models/Collection.ts:1202 ref const nextOwnerIds = await resolveRequestedOwnerIds(
+      server/models/Document.ts:1283 ref const nextOwnerIds = await resolveRequestedOwnerIds(
+    Definition: server/models/helpers/owners.ts:71. Both importers use a multi-line
+    `import { ownerChanges, resolveOwnerIds as resolveRequestedOwnerIds, validateOwnerIds } from
+    "./helpers/owners";` (Collection.ts:88-92, Document.ts:87-91). The calls are in
+    Collection#setOwnerIds (line 1201) and Document#setOwnerIds (line 1282). Each line read with
+    sed -n; non-test grep -rn 'resolveOwnerIds|resolveRequestedOwnerIds' across app/, server/,
+    shared/, plugins/ returns exactly these 5 lines.
+    Decoys: the two import specifier lines (Collection.ts:90, Document.ts:89), the only non-definition
+    lines that contain the name resolveOwnerIds, and the definition owners.ts:71.
+    Trap: grep resolveOwnerIds( finds no call at all; both uses are spelled resolveRequestedOwnerIds.
+  max_tool_calls: 30
