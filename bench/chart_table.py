@@ -1,79 +1,89 @@
-"""Shared renderer for the navigation charts: one row per setup, a bar for "right code found"
-with its 95% interval, then small columns. The look comes from bench/style.py.
+"""Shared renderer for the navigation charts: one row per setup inside a frosted card, a bar
+for "right code found" with its 95% interval, then small columns with status dots. The look
+comes from bench/style.py.
 """
 
 from __future__ import annotations
 
 from html import escape
 
-from style import defs, frame, icon, title_rule
+from style import brand, card, defs, frame, hairline, icon, status, title_rule
 
 
 def render(spec: dict, theme: dict) -> str:
-    W = spec.get("width", 960)
-    pad = 44
-    bar_x, bar_w, bh, step = 262, spec["bar_w"], 22, 52
-    col_x0, col_dx = bar_x + bar_w + 80, spec["col_dx"]
-    col_mcp, col_time = W - 112, W - pad
+    W = spec.get("width", 1040)
+    pad = 48
     c = theme
     out: list[str] = []
 
-    def t(x, y, s, size: float = 13, fill=None, weight=400, anchor="start", cls="", italic=False):
-        style = ' font-style="italic"' if italic else ""
+    def t(x, y, s, size: float = 13, fill=None, weight=400, anchor="start", cls=""):
         klass = f' class="{cls}"' if cls else ""
-        out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}"{style}{klass} '
+        out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}"{klass} '
                    f'fill="{fill or c["ink"]}" text-anchor="{anchor}">{escape(s)}</text>')
 
-    t(pad, 62, spec["title"], size=23, weight=600, cls="display")
-    y = 90
+    t(pad, 58, spec["eyebrow"], size=13, weight=600, fill=c["accent_text"], cls="eyebrow")
+    t(pad, 98, spec["title"], size=32, weight=700, cls="display")
+    y = 130
     for line in spec["subtitle"]:
         t(pad, y, line, size=15, fill=c["ink2"])
-        y += 20
-    rule_y = y + 2
-    body: list[str] = [title_rule(pad, W - pad, rule_y, c)]
+        y += 21
+    rule_y = y + 4
+    out.append(title_rule(pad, W - pad, rule_y, c))
 
-    head_y = rule_y + 32
-    t(bar_x, head_y, spec["value_label"], size=13, fill=c["ink2"], italic=True)
+    card_x, card_y, card_w = pad, rule_y + 26, W - 2 * pad
+    inner_l, inner_r = card_x + 24, card_x + card_w - 24
+    bar_x, bar_w, bh, step = inner_l + 232, spec["bar_w"], 16, 58
+    col_x0, col_dx = bar_x + bar_w + 92, spec["col_dx"]
+    col_mcp, col_time = inner_r - 84, inner_r
+
+    head_y = card_y + 40
+    t(bar_x, head_y, spec["value_label"], size=13, fill=c["ink2"], weight=500)
     for i, label in enumerate(spec["columns"]):
-        t(col_x0 + i * col_dx, head_y, label, size=13, fill=c["ink2"], anchor="middle", italic=True)
-    t(col_mcp, head_y, "MCP calls", size=13, fill=c["ink2"], anchor="middle", italic=True)
-    t(col_time, head_y, "median", size=13, fill=c["ink2"], anchor="end", italic=True)
+        t(col_x0 + i * col_dx, head_y, label, size=13, fill=c["ink2"], weight=500)
+    t(col_mcp, head_y, "MCP calls", size=13, fill=c["ink2"], anchor="end", weight=500)
+    t(col_time, head_y, "median", size=13, fill=c["ink2"], anchor="end", weight=500)
+    y = head_y + 16
+    out.append(hairline(inner_l, inner_r, y, c))
 
-    y = head_y + 18
-    grid_top = y - 2
-    for row in spec["rows"]:
+    for n, row in enumerate(spec["rows"]):
+        top = y
+        mid = top + step / 2
         icons = row["icons"]
         if len(icons) == 1:
-            out.append(icon(icons[0], pad + 6, y + 2, 24))
+            out.append(icon(icons[0], inner_l + 8, mid - 16, 26))
         else:
-            out.append(icon(icons[0], pad - 2, y + 2, 22))
-            out.append(icon(icons[1], pad + 18, y + 2, 22))
-        t(pad + 52, y + 16, row["name"], size=14.5, weight=700, cls="display")
-        t(pad + 52, y + 33, row["detail"], size=13, fill=c["ink2"], italic=True)
+            out.append(icon(icons[0], inner_l, mid - 15, 24))
+            out.append(icon(icons[1], inner_l + 20, mid - 15, 24))
+        t(inner_l + 56, mid - 3, row["name"], size=15.5, weight=600)
+        t(inner_l + 56, mid + 15, row["detail"], size=12.5, fill=c["ink2"])
+        out.append(f'<rect x="{bar_x}" y="{mid - bh / 2 - 4:.1f}" width="{bar_w}" height="{bh}" rx="{bh / 2}" '
+                   f'fill="{c["track"]}" fill-opacity="{c["track_opacity"]}"/>')
         w = bar_w * row["value"] / row["of"]
-        out.append(f'<rect x="{bar_x}" y="{y + 5}" width="{w:.1f}" height="{bh}" rx="3" fill="{c["accent"]}">'
-                   f'<title>{escape(row["name"])}: {row["value"]} of {row["of"]}</title></rect>')
-        out.append(f'<rect x="{bar_x}" y="{y + 5}" width="{w:.1f}" height="2" rx="1" fill="#ffffff" fill-opacity="0.18"/>')
-        t(bar_x + w + 9, y + 21, str(row["value"]), size=17, weight=700)
+        out.append(f'<rect x="{bar_x}" y="{mid - bh / 2 - 4:.1f}" width="{w:.1f}" height="{bh}" rx="{bh / 2}" '
+                   f'fill="{c["accent"]}"><title>{escape(row["name"])}: {row["value"]} of {row["of"]}</title></rect>')
+        t(bar_x + bar_w + 12, mid + 2, str(row["value"]), size=18, weight=700, cls="num")
         if row.get("ci"):
-            t(bar_x + w + 9, y + 36, f"{row['ci'][0]:.0f}–{row['ci'][1]:.0f}%", size=11.5, fill=c["ink2"])
-        for i, (cell, weak) in enumerate(zip(row["cells"], row["weak"])):
-            t(col_x0 + i * col_dx, y + 21, cell, size=15, anchor="middle",
-              weight=700 if weak else 400, fill=c["accent_text"] if weak else c["ink"])
-        t(col_mcp, y + 21, row["mcp"], size=15, anchor="middle")
-        t(col_time, y + 21, row["time"], size=15, anchor="end")
-        y += step
-    grid_bottom = y - step + bh + 12
-    body.append(f'<line x1="{bar_x}" y1="{grid_top}" x2="{bar_x}" y2="{grid_bottom}" stroke="{c["axis"]}"/>')
-    body.append(f'<line x1="{bar_x + bar_w}" y1="{grid_top}" x2="{bar_x + bar_w}" y2="{grid_bottom}" '
-                f'stroke="{c["axis"]}" stroke-dasharray="2 4"/>')
+            t(bar_x + bar_w + 12, mid + 18, f"{row['ci'][0]:.0f} to {row['ci'][1]:.0f}%", size=11, fill=c["ink2"], cls="num")
+        for i, cell in enumerate(row["cells"]):
+            got, total = (int(v) for v in cell.split("/"))
+            col = status(got, total, c)
+            x = col_x0 + i * col_dx
+            out.append(f'<circle cx="{x + 3.5}" cy="{mid - 4}" r="3.5" fill="{col}"/>')
+            t(x + 13, mid + 1, cell, size=14.5, fill=col, weight=500, cls="num")
+        t(col_mcp, mid + 1, row["mcp"], size=14.5, anchor="end", cls="num")
+        t(col_time, mid + 1, row["time"], size=14.5, anchor="end", cls="num")
+        y = top + step
+        if n < len(spec["rows"]) - 1:
+            out.append(hairline(inner_l, inner_r, y, c))
+    card_h = y - card_y + 14
+    body = [card(card_x, card_y, card_w, card_h, c)]
 
-    fy = y + 20
+    fy = card_y + card_h + 32
     for line in spec["footer"]:
         t(pad, fy, line, size=13.5, fill=c["ink2"])
-        fy += 19
-    H = int(fy + 22)
+        fy += 20
+    H = int(fy + 52)
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
             f'role="img" aria-labelledby="title desc">\n<title id="title">{escape(spec["title"])}</title>\n'
             f'<desc id="desc">{escape(spec["desc"])}</desc>\n{defs(theme)}\n{frame(W, H, theme)}\n')
-    return head + "\n".join(body + out) + "\n</svg>\n"
+    return head + "\n".join(body + out) + "\n" + brand(W, H, c) + "\n</svg>\n"

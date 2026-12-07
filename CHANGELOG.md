@@ -2,12 +2,15 @@
 
 ## Unreleased
 
-- Restyle the charts and add a README banner in the look of vkuprin.com: dark keep and
-  parchment, gold, Cinzel and EB Garamond (OFL, subset and embedded, `docs/fonts/`), the
-  official Serena and Semble logos (resized copies with their sources and licenses in
-  `docs/logos/NOTICE.md`), and a shield with a magnifying glass for grep, which has no logo. Shared look in `bench/style.py`, rows in
-  `bench/chart_table.py`, banner from `bench/hero.py`. Series colours are heraldic or, azure
-  and gules, checked for colour-blind separation.
+- Restyle the charts and add a README banner in the look of my slide decks: Space Grotesk
+  headings and Inter text (OFL, subset and embedded, `docs/fonts/`), a grainy canvas with a
+  gold glow, frosted cards, status dots (all, at least half, less than half), and a footer
+  with vkuprin.com and the repository. Charts now lead with the finding as the title. The
+  official Serena and Semble logos are used as icons (resized copies with their sources and
+  licenses in `docs/logos/NOTICE.md`); grep, which has no logo, gets a tile with a
+  magnifying glass. Shared look in `bench/style.py`, rows in `bench/chart_table.py`, banner
+  from `bench/hero.py`. Series colours (or, azure, gules) pass the colour-blind check on both
+  canvases.
 - Rename the repository to `grep-vs-serena-vs-semble`: it is mostly the benchmark now. The
   plugin keeps its name and install ID, `local-code-navigator@vkuprin-tools`, and GitHub
   redirects the old URLs.

@@ -1,4 +1,4 @@
-"""Draw the README banner: three shields, grep vs Serena vs Semble, in the look of bench/style.py.
+"""Draw the README banner: grep vs Serena vs Semble, in the look of bench/style.py.
 
 Writes docs/hero-light.svg and docs/hero-dark.svg.
 
@@ -9,31 +9,31 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from style import THEMES, defs, frame, icon, title_rule
+from style import THEMES, card, defs, frame, icon
 
 OUT = Path(__file__).resolve().parent.parent / "docs"
-W, H = 960, 270
-SHIELDS = [("grep", "grep", "plain text search"), ("serena", "Serena", "symbols and references"),
-           ("semble", "Semble", "search by meaning")]
+W, H = 960, 330
+TOOLS = [("grep", "grep", "plain text search"), ("serena", "Serena", "symbols and references"),
+         ("semble", "Semble", "search by meaning")]
 
 
 def render(theme: dict) -> str:
     c = theme
     out = [frame(W, H, c)]
-    size = 74
-    centres = [W / 2 - 250, W / 2, W / 2 + 250]
-    for (key, name, what), cx in zip(SHIELDS, centres):
-        out.append(icon(key, cx - size / 2, 34, size))
-        out.append(f'<text x="{cx}" y="{34 + size * 28 / 24 + 30:.0f}" class="display" font-size="26" '
-                   f'font-weight="700" fill="{c["ink"]}" text-anchor="middle">{name}</text>')
-        out.append(f'<text x="{cx}" y="{34 + size * 28 / 24 + 52:.0f}" font-size="15" font-style="italic" '
-                   f'fill="{c["ink2"]}" text-anchor="middle">{what}</text>')
-    for cx in (W / 2 - 125, W / 2 + 125):
-        out.append(f'<text x="{cx}" y="84" class="display" font-size="22" font-weight="600" '
-                   f'fill="{c["accent_text"]}" text-anchor="middle">vs</text>')
-    out.append(title_rule(90, W - 90, 218, c))
-    out.append(f'<text x="{W / 2}" y="246" font-size="17" fill="{c["ink"]}" text-anchor="middle">'
-               "Which one helps a coding agent find the right code? Measured, run by run.</text>")
+    out.append(f'<text x="48" y="58" class="eyebrow" font-size="13" font-weight="600" fill="{c["accent_text"]}">'
+               "A measurement  ·  Claude Code  ·  2 codebases</text>")
+    out.append(f'<text x="48" y="104" class="display" font-size="44" font-weight="700" fill="{c["ink"]}">'
+               "grep vs Serena vs Semble</text>")
+    out.append(f'<text x="48" y="138" font-size="17" fill="{c["ink2"]}">'
+               "Which one helps a coding agent find the right code? Every run and trace is public.</text>")
+    gap, cw, ch, top = 16, (W - 96 - 32) / 3, 120, 172
+    for i, (key, name, what) in enumerate(TOOLS):
+        x = 48 + i * (cw + gap)
+        out.append(card(x, top, cw, ch, c))
+        out.append(icon(key, x + 22, top + 26, 56))
+        out.append(f'<text x="{x + 96:.1f}" y="{top + 58}" class="display" font-size="24" font-weight="700" '
+                   f'fill="{c["ink"]}">{name}</text>')
+        out.append(f'<text x="{x + 96:.1f}" y="{top + 84}" font-size="14.5" fill="{c["ink2"]}">{what}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
             f'role="img" aria-label="grep vs Serena vs Semble">\n{defs(c, large=True)}\n' + "\n".join(out) + "\n</svg>\n")
 

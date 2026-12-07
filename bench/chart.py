@@ -13,7 +13,7 @@ import json
 from html import escape
 from pathlib import Path
 
-from style import THEMES, defs, frame, title_rule
+from style import THEMES, brand, defs, frame, title_rule
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs"
@@ -78,7 +78,7 @@ def render(data: dict, theme: dict) -> str:
     out.append("__FRAME__")
     aug, dec = data["aug"], data["dec"]
     t(32, 44, f"Same plugin, same questions: {aug['plugin']['ratio']:.1f}x the input tokens in August, "
-              f"{dec['plugin']['ratio']:.2f}x in December", size=19, weight=600, cls="display")
+              f"{dec['plugin']['ratio']:.2f}x in December", size=21, weight=700, cls="display")
     t(32, 68, "Mean input tokens per run. 6 code-navigation questions x 3 runs = 18 runs per bar, "
               "on the same real Python codebase (about 330 files).", size=13, fill=c["ink2"])
 
@@ -149,8 +149,9 @@ def render(data: dict, theme: dict) -> str:
     ):
         t(32, fy, line, size=12, fill=c["ink2"])
         fy += 18
-    H = int(fy + 10)
+    H = int(fy + 50)
     out[0] = frame(W, H, theme) + title_rule(32, W - 32, 80, theme)
+    out.append(brand(W, H, theme).replace('x="48"', 'x="32"').replace(f'x="{W - 48}"', f'x="{W - 32}"'))
 
     body = "\n".join(out)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '

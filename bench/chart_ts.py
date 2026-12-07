@@ -82,13 +82,14 @@ def render(data: dict, c: dict) -> str:
                      "ci": d.get("ci"), "cells": cells, "weak": weak,
                      "mcp": "0" if key == "none" else f"{d['mcp_per_run']:.1f}", "time": f"{d['median_s']:.0f} s"})
     spec = {
-        "title": "A harder set: TypeScript questions built to trip up grep",
-        "subtitle": [f"Right code found, of {st['none']['runs']}: {data['cases']} questions x 3 runs about Outline (2,494 "
-                     "TypeScript files). Claude Code 2.1.337, claude-sonnet-5-5.",
-                     "Same-named methods, renamed imports, re-exports, indirect subclasses. Answers from the "
-                     "TypeScript compiler. Rows 2 to 5 have no grep or shell."],
+        "eyebrow": f"TypeScript  ·  Outline, 2,494 files  ·  {data['cases']} questions x 3 runs",
+        "title": "Serena finds what grep finds. Semble finds less.",
+        "subtitle": [f"Right code found, out of {st['none']['runs']}. Questions built to trip up grep: same-named methods, "
+                     "renamed imports, re-exports, indirect subclasses.",
+                     "Answers from the TypeScript compiler. Claude Code 2.1.337, claude-sonnet-5-5. "
+                     "Rows 2 to 5 have no grep or shell."],
         "value_label": "right code found", "columns": [label for _, label in TYPES],
-        "bar_w": 130, "col_dx": 58, "rows": rows,
+        "bar_w": 130, "col_dx": 78, "width": 1220, "rows": rows,
         "footer": [
             f"Serena found every site, but it counts lines from 0 and the agent copied the numbers: all "
             f"{data['serena_off_by_one']} of its answers that missed the exact line were one line early.",

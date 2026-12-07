@@ -77,13 +77,13 @@ def render(data: dict, c: dict) -> str:
                      "ci": d.get("ci"), "cells": cells, "weak": weak,
                      "mcp": "0" if key == "none" else f"{d['mcp_per_run']:.1f}", "time": f"{d['median_s']:.0f} s"})
     spec = {
-        "title": "How well does the agent find code through Serena and Semble?",
-        "subtitle": [f"Right code found, of {st['none']['runs']}: {data['cases']} questions x 3 runs about Saleor (4,378 "
-                     "Python files). Claude Code 2.1.337, claude-sonnet-5-5.",
-                     "Rows 2 to 4 have no grep or shell. Grep alone was right on all 18 questions, so this set "
-                     "shows where tools hurt, not where they help."],
+        "eyebrow": f"Python  ·  Saleor, 4,378 files  ·  {data['cases']} questions x 3 runs",
+        "title": "grep alone answered every question",
+        "subtitle": [f"Right code found, out of {st['none']['runs']}. So this set shows where the tools hurt, "
+                     "not where they help.",
+                     "Claude Code 2.1.337, claude-sonnet-5-5. Rows 2 to 4 have no grep or shell."],
         "value_label": "right code found", "columns": [label for _, label in TYPES],
-        "bar_w": 160, "col_dx": 64, "rows": rows,
+        "bar_w": 150, "col_dx": 82, "width": 1170, "rows": rows,
         "footer": [
             f"Serena found every caller, but it counts lines from 0 and the agent copied the numbers: "
             f"{data['serena_off_by_one']} of {data['serena_fails']} caller answers were one line early.",
