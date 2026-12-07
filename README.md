@@ -1,11 +1,12 @@
-# Local Code Navigator
+# grep vs Serena vs Semble
 
-A plugin for Claude Code and Codex. It adds two MCP servers for code navigation:
-[Serena](https://github.com/oraios/serena) for symbols and references, and
-[Semble](https://github.com/MinishLab/semble) for search by meaning. It also adds a short
-rule that tells the agent when to use them, and when not to.
+Does a coding agent find the right code better with plain grep, with
+[Serena](https://github.com/oraios/serena) (symbols and references), with
+[Semble](https://github.com/MinishLab/semble) (search by meaning), or with both? This repo
+measures it, and ships the plugin that started the question: **Local Code Navigator**, which
+adds both servers to Claude Code and Codex with a short rule for when to use them.
 
-It is my plugin. The question I care about: does it help an agent find the right code in a
+The plugin is mine. The question I care about: does it help an agent find the right code in a
 big project, and is the pair better than each tool alone? I measured it on two codebases,
 and the short answer is no. With grep alone the agent found the right code almost every
 time. Serena found as much, but gave every line number one too low. Semble found less. And
@@ -82,7 +83,7 @@ where sonnet called them in 1, and its Serena answers had exact lines in 13 of 1
 
 The questions were written with the help of AI agents, and checked against the compiler,
 the corpus and with scripts. Full transcripts of every run on the public codebases:
-[navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/local-code-navigator/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).
+[navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/grep-vs-serena-vs-semble/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).
 Full protocol, results, intervals and limits: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Should you install it
@@ -99,7 +100,7 @@ The first start downloads the pinned packages and a 32 MB embedding model.
 Claude Code:
 
 ```bash
-claude plugin marketplace add vkuprin/local-code-navigator
+claude plugin marketplace add vkuprin/grep-vs-serena-vs-semble
 claude plugin install local-code-navigator@vkuprin-tools --scope user
 ```
 
@@ -108,7 +109,7 @@ Then run `/reload-plugins`, and check it with `/mcp`.
 Codex:
 
 ```bash
-codex plugin marketplace add vkuprin/local-code-navigator
+codex plugin marketplace add vkuprin/grep-vs-serena-vs-semble
 codex plugin add local-code-navigator@vkuprin-tools
 ```
 

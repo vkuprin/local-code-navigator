@@ -48,14 +48,14 @@ tool, with built-in search removed or left in, and scores every answer with a sc
 - Longer tasks than a single question, such as a refactor across many files.
 
 Closed, not planned for now: a clean install check on a fresh machine
-([#5](https://github.com/vkuprin/local-code-navigator/issues/5)), memory and cache metrics
-([#6](https://github.com/vkuprin/local-code-navigator/issues/6)), and a Semble locking contract
-([#2](https://github.com/vkuprin/local-code-navigator/issues/2)).
+([#5](https://github.com/vkuprin/grep-vs-serena-vs-semble/issues/5)), memory and cache metrics
+([#6](https://github.com/vkuprin/grep-vs-serena-vs-semble/issues/6)), and a Semble locking contract
+([#2](https://github.com/vkuprin/grep-vs-serena-vs-semble/issues/2)).
 
-Done: [a public test codebase and harness](https://github.com/vkuprin/local-code-navigator/issues/1),
-[CI for both plugin formats and MCP startup](https://github.com/vkuprin/local-code-navigator/issues/4),
-[a tested compatibility table](https://github.com/vkuprin/local-code-navigator/issues/3), and
-[routing regression cases](https://github.com/vkuprin/local-code-navigator/issues/7).
+Done: [a public test codebase and harness](https://github.com/vkuprin/grep-vs-serena-vs-semble/issues/1),
+[CI for both plugin formats and MCP startup](https://github.com/vkuprin/grep-vs-serena-vs-semble/issues/4),
+[a tested compatibility table](https://github.com/vkuprin/grep-vs-serena-vs-semble/issues/3), and
+[routing regression cases](https://github.com/vkuprin/grep-vs-serena-vs-semble/issues/7).
 
 ## Not goals
 

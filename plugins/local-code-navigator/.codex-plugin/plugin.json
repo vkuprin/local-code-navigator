@@ -6,8 +6,8 @@
     "name": "Vitaly Kuprin",
     "url": "https://github.com/vkuprin"
   },
-  "homepage": "https://github.com/vkuprin/local-code-navigator",
-  "repository": "https://github.com/vkuprin/local-code-navigator",
+  "homepage": "https://github.com/vkuprin/grep-vs-serena-vs-semble",
+  "repository": "https://github.com/vkuprin/grep-vs-serena-vs-semble",
   "license": "MIT",
   "keywords": [
     "code-navigation",
@@ -33,7 +33,7 @@
       "Read",
       "Write"
     ],
-    "websiteURL": "https://github.com/vkuprin/local-code-navigator",
+    "websiteURL": "https://github.com/vkuprin/grep-vs-serena-vs-semble",
     "defaultPrompt": [
       "Find where this behavior is implemented and trace its real references.",
       "Safely rename this symbol and update its references."

@@ -8,7 +8,7 @@ and a Python set where grep turned out to be enough.
 The sets above sit at the grep ceiling with `claude-sonnet-5-5`. Same 15 TypeScript questions,
 same images and scoring, with `claude-haiku-5-5` (what Claude Code 2.1.337 resolves `haiku`
 to). 180 runs, 0 errors, 1.38 USD estimated. Results: `evals/results/2026-12-ts-haiku/`; transcripts:
-[navigation-traces-haiku-2026-12.tar.gz](https://github.com/vkuprin/local-code-navigator/releases/download/v2.1.0/navigation-traces-haiku-2026-12.tar.gz).
+[navigation-traces-haiku-2026-12.tar.gz](https://github.com/vkuprin/grep-vs-serena-vs-semble/releases/download/v2.1.0/navigation-traces-haiku-2026-12.tar.gz).
 
 | setup | found | exact | MCP calls per run | tool calls | median | input tokens |
 |---|---:|---:|---:|---:|---:|---:|
@@ -67,7 +67,7 @@ This measurement was refined in public view, and every step is in the history:
 The questions were written with the help of AI agents and checked against the code by the
 TypeScript compiler, `bench/check_*_cases.py` and the closed-book filter. Full transcripts of
 every run on Saleor and Outline:
-[navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/local-code-navigator/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).
+[navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/grep-vs-serena-vs-semble/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).
 
 ## TypeScript: a set built to trip up grep
 
@@ -396,7 +396,7 @@ python3 bench/chart.py                               # redraws docs/eval-*.svg
 ### August 2026
 
 The full August text is kept as it was, at
-[commit b20061f](https://github.com/vkuprin/local-code-navigator/blob/b20061f/BENCHMARKS.md).
+[commit b20061f](https://github.com/vkuprin/grep-vs-serena-vs-semble/blob/b20061f/BENCHMARKS.md).
 This is the short version.
 
 On the same codebase, with `claude -p --bare`, model alias `sonnet`, 54 runs, $1.14:

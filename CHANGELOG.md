@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Rename the repository to `grep-vs-serena-vs-semble`: it is mostly the benchmark now. The
+  plugin keeps its name and install ID, `local-code-navigator@vkuprin-tools`, and GitHub
+  redirects the old URLs.
 - Benchmark: the TypeScript set on `claude-haiku-5-5` (180 runs). Grep still found 44 of 45;
   Serena with the fix 43, Semble 22, the plugin with free choice 44. Haiku used the tools in
   17 of 45 free-choice runs, sonnet in 1. Results in `evals/results/2026-12-ts-haiku/`.
