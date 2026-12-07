@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "local-code-navigator",
   "displayName": "Local Code Navigator",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Symbol-aware and semantic code navigation for Claude Code and Codex, plus the ablation harness that measures whether it actually helps.",
   "author": {
     "name": "Vitaly Kuprin",

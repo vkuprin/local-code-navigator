@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 - 2026-12-07
+
+- Add a PostToolUse hook, `hooks/serena_line_reminder.py`, that tells the agent after every
+  Serena call that Serena's lines are 0-based. In the benchmark, exact line answers with Serena
+  went from 2 of 24 to 24 of 24 on a held-out set (15 of 24 with the guidance alone).
+- Benchmark: Wilson 95% intervals in every summary and chart; the rule and reminder setups; a
+  held-out set (`evals/cases-outline-holdout.yaml`); full transcripts as a release asset.
 
 - Add the TypeScript benchmark: 15 questions about Outline built to trip up grep, ground truth
   from the TypeScript compiler (`bench/tsrefs/`), 7 setups, 315 runs. Found of 45: grep 44,

@@ -3,6 +3,51 @@
 This is my own plugin, measured by me. Two codebases: a TypeScript set built to trip up grep,
 and a Python set where grep turned out to be enough.
 
+## Fixing Serena's line numbers with the benchmark
+
+Every benchmark here found the same failure: Serena reports 0-based lines, and the agent
+copies them, so an answer naming the right call site is one line off. The plugin's guidance
+already says so in one line (`skills/navigate-code/SKILL.md`). Three steps, all with Bash,
+Grep and Glob removed so the agent has to use Serena:
+
+| exact line, questions with line numbers | Serena, no guidance | A: + plugin guidance | B: + reminder after each Serena call |
+|---|---:|---:|---:|
+| Python (Saleor), 4 questions x 3 | 0 of 12 | 9 of 12 | 12 of 12 |
+| TypeScript (Outline), 8 questions x 3 | 1 of 24 | 5 of 24 | 23 of 24 |
+| TypeScript held-out set, 8 new questions x 3, run once | 2 of 24 (2–26%) | 15 of 24 (43–79%) | 24 of 24 (86–100%) |
+
+- A adds the plugin's guidance to the system prompt. It helped on Python and barely on
+  TypeScript: in the traces the agent copied Serena's numbers without adjusting them.
+- B adds a PostToolUse hook that returns one sentence after every Serena call: "Serena counts
+  line numbers from 0. Add 1 to every line number in this result before you use or report it."
+  It was tuned on the first two rows only.
+- The held-out set was written before B, checked with the same filters (corpus check,
+  closed-book: 0 of 8 answered from memory), not looked at while tuning, and run once with the
+  final B. Grep alone got 24 of 24 on it too. Every setup found the right sites in 24 of 24.
+- Plugin 2.1.0 ships B as `hooks/serena_line_reminder.py`.
+
+Numbers in brackets are 95% Wilson intervals. Results: `evals/results/2026-12-nav/`,
+`2026-12-ts/` (setups `serena-forced`, `serena-forced-rule`, `serena-forced-remind`) and
+`2026-12-ts-holdout/`.
+
+## How the question changed
+
+This measurement was refined in public view, and every step is in the history:
+
+1. Token cost of the plugin on 8 easy questions (August, rerun in December).
+2. Navigation on Saleor with free choice: the agent never called the tools.
+3. Forced use: built-in search removed, so the agent has to use them.
+4. Rubric v2: "found the right code" scored apart from "exact line", after a review showed the
+   Serena failures were line numbers, not search.
+5. A TypeScript set built to trip up grep, with answers from the compiler.
+6. Eager schemas: is deferred tool loading the reason? No.
+7. The fix above, with a held-out set.
+
+The questions were written with the help of AI agents and checked against the code by the
+TypeScript compiler, `bench/check_*_cases.py` and the closed-book filter. Full transcripts of
+every run on Saleor and Outline:
+[navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/local-code-navigator/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).
+
 ## TypeScript: a set built to trip up grep
 
 <picture>

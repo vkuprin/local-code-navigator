@@ -57,12 +57,31 @@ What the failed runs show:
   TypeScript runs and 0 of 216 Python runs. With every tool schema loaded up front instead
   of on demand: 4 of 45 and 7 of 216, at about 2.2 to 2.4x the input tokens.
 
-Full protocol, results and limits: [BENCHMARKS.md](BENCHMARKS.md).
+### Fixing Serena's line numbers
+
+The benchmark found the problem, so I used it to fix it. The plugin's guidance already said
+"Serena locations are 0-based, add 1", but the agent mostly ignored it. A hook that repeats
+that sentence right after every Serena call fixed it:
+
+| exact line, questions with line numbers | Serena, no guidance | + plugin guidance | + reminder after each Serena call |
+|---|---:|---:|---:|
+| Python (Saleor) | 0 of 12 | 9 of 12 | 12 of 12 |
+| TypeScript (Outline) | 1 of 24 | 5 of 24 | 23 of 24 |
+| TypeScript, held-out set, run once | 2 of 24 | 15 of 24 | 24 of 24 |
+
+The held-out set was 8 new questions written before the fix and not looked at while tuning
+it. Version 2.1.0 of the plugin ships the reminder.
+
+The questions were written with the help of AI agents, and checked against the compiler,
+the corpus and with scripts. Full transcripts of every run on the public codebases:
+[navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/local-code-navigator/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).
+Full protocol, results, intervals and limits: [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Should you install it
 
-Not to find more code: grep found almost everything, and Serena found the same code with
-off-by-one line numbers. Measure it on your own code first, the harness is below.
+Not to find more code: grep found almost everything. If you do use Serena, the plugin now
+makes the agent report its line numbers correctly. Measure it on your own code first, the
+harness is below.
 
 ## Install
 

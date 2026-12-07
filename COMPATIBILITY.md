@@ -8,7 +8,7 @@ was written down.
 - **Expected**: no reason to think it fails, but never run
 - **Unsupported**: not tested and not maintained
 
-## Plugin 2.0.0
+## Plugin 2.1.0
 
 ### Coding clients
 
