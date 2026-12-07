@@ -76,6 +76,19 @@ def main() -> int:
         code, out = run("Bash", "block", cmd)
         check(f"block allows: {cmd}", code == 0, f"exit {code} out {out!r}")
 
+    print("\n[Serena line reminder: PostToolUse context after Serena calls only]")
+    reminder = HOOK.parent / "serena_line_reminder.py"
+    for tool, want in (("mcp__serena__find_referencing_symbols", True), ("Bash", False)):
+        proc = subprocess.run([sys.executable, str(reminder)],
+                              input=json.dumps({"tool_name": tool, "tool_input": {}}),
+                              capture_output=True, text=True)
+        out = proc.stdout.strip()
+        ok = proc.returncode == 0 and (
+            json.loads(out)["hookSpecificOutput"]["additionalContext"].startswith("Serena counts")
+            if want else out == "")
+        check(f"reminder {'adds context after' if want else 'stays silent after'} {tool}", ok,
+              f"exit {proc.returncode} out {out[:80]!r}")
+
     print("\n[malformed input must never break a session]")
     proc = subprocess.run([sys.executable, str(HOOK)], input="not json",
                           capture_output=True, text=True,
