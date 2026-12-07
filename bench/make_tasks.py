@@ -233,6 +233,11 @@ TS_SUITE = {"name": "ts", "cases": ROOT / "evals" / "cases-outline.yaml", "tasks
 TS_HOLDOUT_SUITE = {**TS_SUITE, "name": "ts-holdout", "cases": ROOT / "evals" / "cases-outline-holdout.yaml",
                     "tasks": "tasks-ts-holdout", "jobs": "jobs-ts-holdout", "prefix": "lcn-tsh-",
                     "arms": ["none", "serena-forced", "serena-forced-rule", "serena-forced-remind"]}
+# The same TypeScript set on a weaker model, to see whether the tools help where grep fails
+# more often. Measures the tools, not the model: same questions, same setups as the main set.
+TS_HAIKU_SUITE = {**TS_SUITE, "name": "ts-haiku", "tasks": "tasks-ts-haiku", "jobs": "jobs-ts-haiku", "prefix": "lcn-tsk-",
+                  "model": "anthropic/claude-haiku-5-5",
+                  "arms": ["none", "serena-forced-remind", "semble-forced", "both-rule"]}
 FORCED_DISALLOWED = "Bash,Grep,Glob"
 HOOK_SETTINGS = {
     "hooks": {"PreToolUse": [{"matcher": "Grep|Glob|Bash", "hooks": [
@@ -288,7 +293,7 @@ docker_image = "{image}"
             kwargs["config"] = HOOK_SETTINGS
         if spec.get("config"):
             kwargs["config"] = spec["config"]
-        agent: dict = {"name": "claude-code", "model_name": MODEL, "kwargs": kwargs}
+        agent: dict = {"name": "claude-code", "model_name": suite.get("model", MODEL), "kwargs": kwargs}
         if spec.get("hook"):
             agent["env"] = {"LCN_ROUTING_HOOK": spec["hook"]}
         if spec.get("env"):
@@ -310,10 +315,11 @@ docker_image = "{image}"
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--image", default="lcn-bench:668744234")
-    parser.add_argument("--set", default="v2", choices=("v2", "nav", "ts", "ts-holdout"))
+    parser.add_argument("--set", default="v2", choices=("v2", "nav", "ts", "ts-holdout", "ts-haiku"))
     args = parser.parse_args()
-    if args.set in ("nav", "ts", "ts-holdout"):
-        write_nav({"nav": NAV_SUITE, "ts": TS_SUITE, "ts-holdout": TS_HOLDOUT_SUITE}[args.set])
+    if args.set in ("nav", "ts", "ts-holdout", "ts-haiku"):
+        write_nav({"nav": NAV_SUITE, "ts": TS_SUITE, "ts-holdout": TS_HOLDOUT_SUITE,
+                   "ts-haiku": TS_HAIKU_SUITE}[args.set])
         return
     cases = load_cases()
     write_tasks(cases, args.image)

@@ -72,6 +72,14 @@ that sentence right after every Serena call fixed it:
 The held-out set was 8 new questions written before the fix and not looked at while tuning
 it. Version 2.1.0 of the plugin ships the reminder.
 
+### On a weaker model
+
+The same TypeScript set with `claude-haiku-5-5` instead of `claude-sonnet-5-5`, to see whether
+the tools help when the model is weaker. Right code found, of 45: grep only 44, Serena without
+grep (with the fix) 43, Semble without grep 22, my plugin with free choice 44. Grep was still
+at the ceiling. The one difference: with free choice, haiku called the tools in 17 of 45 runs,
+where sonnet called them in 1, and its Serena answers had exact lines in 13 of 13.
+
 The questions were written with the help of AI agents, and checked against the compiler,
 the corpus and with scripts. Full transcripts of every run on the public codebases:
 [navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/local-code-navigator/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).

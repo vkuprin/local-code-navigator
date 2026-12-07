@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Benchmark: the TypeScript set on `claude-haiku-5-5` (180 runs). Grep still found 44 of 45;
+  Serena with the fix 43, Semble 22, the plugin with free choice 44. Haiku used the tools in
+  17 of 45 free-choice runs, sonnet in 1. Results in `evals/results/2026-12-ts-haiku/`.
+
 ## 2.1.0 - 2026-12-07
 
 - Add a PostToolUse hook, `hooks/serena_line_reminder.py`, that tells the agent after every

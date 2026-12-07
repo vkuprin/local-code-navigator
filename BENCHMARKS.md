@@ -3,6 +3,27 @@
 This is my own plugin, measured by me. Two codebases: a TypeScript set built to trip up grep,
 and a Python set where grep turned out to be enough.
 
+## TypeScript on a weaker model
+
+The sets above sit at the grep ceiling with `claude-sonnet-5-5`. Same 15 TypeScript questions,
+same images and scoring, with `claude-haiku-5-5` (what Claude Code 2.1.337 resolves `haiku`
+to). 180 runs, 0 errors, 1.38 USD estimated. Results: `evals/results/2026-12-ts-haiku/`; transcripts:
+[navigation-traces-haiku-2026-12.tar.gz](https://github.com/vkuprin/local-code-navigator/releases/download/v2.1.0/navigation-traces-haiku-2026-12.tar.gz).
+
+| setup | found | exact | MCP calls per run | tool calls | median | input tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| grep only | 44 of 45 (88–100%) | 44 | 0 | 2.9 | 10 s | 69,842 |
+| Serena, no grep, with the line fix | 43 of 45 (85–99%) | 42 | | 8.9 | 22 s | 146,189 |
+| Semble, no grep | 22 of 45 (35–63%) | 22 | | 17.9 | 26 s | 297,502 |
+| my plugin, free choice | 44 of 45 (88–100%) | 44 | | 3.3 | 10 s | 81,391 |
+
+- A weaker model did not move grep off the ceiling, so this still cannot show where the tools
+  help. Serena was within the interval of grep; Semble was well below.
+- With free choice, haiku called a tool in 17 of 45 runs (sonnet: 1 of 45). When it used
+  Serena on a question with line numbers, all 13 answers had exact lines: haiku followed the
+  guidance's "add 1", which sonnet mostly did not.
+- Serena forced with the fix: 42 of 43 found answers had exact lines on haiku too.
+
 ## Fixing Serena's line numbers with the benchmark
 
 Every benchmark here found the same failure: Serena reports 0-based lines, and the agent

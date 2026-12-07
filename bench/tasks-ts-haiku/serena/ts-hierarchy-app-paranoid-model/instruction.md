@@ -1,0 +1,1 @@
+Outline's web client defines an abstract model base class `ParanoidModel` in app/models/base/ParanoidModel.ts. List every class that extends this class, directly or indirectly (a subclass of a subclass counts), including abstract classes, outside tests. End your answer with one line: `ANSWER: ` followed by every class as `<file path>::<ClassName>`, comma-separated.

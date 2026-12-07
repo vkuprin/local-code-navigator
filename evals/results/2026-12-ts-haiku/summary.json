@@ -1,0 +1,355 @@
+{
+  "setups": {
+    "none": {
+      "runs": 45,
+      "correct": 44,
+      "sites_found": 44,
+      "sites_found_ci95": [
+        88.4,
+        99.6
+      ],
+      "correct_ci95": [
+        88.4,
+        99.6
+      ],
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          5,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          5,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 3,
+        "ts-alias-img-default-export": 3,
+        "ts-alias-mermaid-pluginkey": 3,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 2,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 3,
+        "ts-references-lrucache-get": 3,
+        "ts-references-shared-prosemirror-toplaintext": 3,
+        "ts-references-storage-set": 3,
+        "ts-references-usermemberships-getbydocumentid": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 2.91,
+      "minutes_mean": 0.18,
+      "tokens_in_mean": 69842.11,
+      "cost_total": 0.13
+    },
+    "serena-forced-remind": {
+      "runs": 45,
+      "correct": 42,
+      "sites_found": 43,
+      "sites_found_ci95": [
+        85.2,
+        98.8
+      ],
+      "correct_ci95": [
+        82.1,
+        97.7
+      ],
+      "sites_found_by_type": {
+        "alias": [
+          9,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          8,
+          9
+        ],
+        "override": [
+          5,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          8,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          8,
+          9
+        ],
+        "override": [
+          5,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 2,
+        "ts-alias-img-default-export": 3,
+        "ts-alias-mermaid-pluginkey": 3,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 2,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 2,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 3,
+        "ts-references-lrucache-get": 3,
+        "ts-references-shared-prosemirror-toplaintext": 3,
+        "ts-references-storage-set": 3,
+        "ts-references-usermemberships-getbydocumentid": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 45,
+      "runs_using_semble": 0,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 8.91,
+      "minutes_mean": 0.52,
+      "tokens_in_mean": 146188.62,
+      "cost_total": 0.292
+    },
+    "semble-forced": {
+      "runs": 45,
+      "correct": 22,
+      "sites_found": 22,
+      "sites_found_ci95": [
+        35.0,
+        63.0
+      ],
+      "correct_ci95": [
+        35.0,
+        63.0
+      ],
+      "sites_found_by_type": {
+        "alias": [
+          3,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          1,
+          6
+        ],
+        "references": [
+          3,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          3,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          1,
+          6
+        ],
+        "references": [
+          3,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 2,
+        "ts-alias-img-default-export": 0,
+        "ts-alias-mermaid-pluginkey": 1,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 0,
+        "ts-override-store-get": 1,
+        "ts-references-documentsstore-move": 1,
+        "ts-references-lrucache-get": 0,
+        "ts-references-shared-prosemirror-toplaintext": 0,
+        "ts-references-storage-set": 0,
+        "ts-references-usermemberships-getbydocumentid": 2
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 0,
+      "runs_using_semble": 45,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 17.93,
+      "minutes_mean": 0.41,
+      "tokens_in_mean": 297501.98,
+      "cost_total": 0.8042
+    },
+    "both-rule": {
+      "runs": 45,
+      "correct": 44,
+      "sites_found": 44,
+      "sites_found_ci95": [
+        88.4,
+        99.6
+      ],
+      "correct_ci95": [
+        88.4,
+        99.6
+      ],
+      "sites_found_by_type": {
+        "alias": [
+          8,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_type": {
+        "alias": [
+          8,
+          9
+        ],
+        "discovery": [
+          6,
+          6
+        ],
+        "hierarchy": [
+          9,
+          9
+        ],
+        "override": [
+          6,
+          6
+        ],
+        "references": [
+          15,
+          15
+        ]
+      },
+      "correct_by_case": {
+        "ts-alias-header-height-constant": 3,
+        "ts-alias-img-default-export": 3,
+        "ts-alias-mermaid-pluginkey": 2,
+        "ts-discovery-collab-presence-registry": 3,
+        "ts-discovery-link-only-list-paste": 3,
+        "ts-hierarchy-api-import-task": 3,
+        "ts-hierarchy-app-paranoid-model": 3,
+        "ts-hierarchy-export-task": 3,
+        "ts-override-searchable-search-content": 3,
+        "ts-override-store-get": 3,
+        "ts-references-documentsstore-move": 3,
+        "ts-references-lrucache-get": 3,
+        "ts-references-shared-prosemirror-toplaintext": 3,
+        "ts-references-storage-set": 3,
+        "ts-references-usermemberships-getbydocumentid": 3
+      },
+      "not_finished": 0,
+      "no_answer_line": 0,
+      "runs_using_serena": 13,
+      "runs_using_semble": 4,
+      "runs_with_hook_block": 0,
+      "runs_with_fallback": 0,
+      "calls_mean": 3.29,
+      "minutes_mean": 0.21,
+      "tokens_in_mean": 81391.33,
+      "cost_total": 0.1488
+    }
+  },
+  "types": [
+    "alias",
+    "discovery",
+    "hierarchy",
+    "override",
+    "references"
+  ],
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "claude_code_versions": [
+    "2.1.337"
+  ],
+  "runs_total": 180,
+  "cost_total": 1.375
+}
