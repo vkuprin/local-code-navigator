@@ -1,0 +1,53 @@
+bench/hero.py
+  s_7a857eff47c400::t_e37c4652e6a577 1-48
+bench/style.py
+  s_7a857eff47c400::t_f00143ede171d5 1-111
+bench/chart_table.py
+  s_7a857eff47c400::t_43d0463d0abba4 1-79
+CHANGELOG.md
+  s_7a857eff47c400::t_f881c1798dbac8 5-9
+README.md
+  s_7a857eff47c400::t_16a7f5833279e9 3-7
+bench/chart.py
+  s_7a857eff47c400::t_8e910822c3dde2 16-17,29,74,76,78,81,153,157
+bench/chart_nav.py
+  s_7a857eff47c400::t_6bb843d3b2909a 16-17,24-28,68-69,71-72,74-98
+bench/chart_ts.py
+  s_7a857eff47c400::t_40fab0724bdbca 16-17,24-29,73-74,76-77,79-103
+docs/eval-dark.svg
+  s_7a857eff47c400::t_1f52b401758f3b 1-2,5-59
+docs/eval-light.svg
+  s_7a857eff47c400::t_65563403004693 1-2,5-59
+docs/fonts/OFL-Cinzel.txt
+  s_7a857eff47c400::t_eec524ba86465a 1-93
+docs/fonts/OFL-EB-Garamond.txt
+  s_7a857eff47c400::t_e72e0fc06d9eaa 1-93
+docs/hero-dark.svg
+  s_7a857eff47c400::t_d866bcaa0ad55d 1-17
+docs/hero-light.svg
+  s_7a857eff47c400::t_9b0f396404fc6b 1-17
+docs/nav-dark.svg
+  s_7a857eff47c400::t_cd54c828443bd6 1-2,4-95
+docs/nav-light.svg
+  s_7a857eff47c400::t_9186595ad07504 1-2,4-95
+docs/ts-dark.svg
+  s_7a857eff47c400::t_cc7d10994b4e09 1-2,4-116
+docs/ts-light.svg
+  s_7a857eff47c400::t_ca38e42f37544d 1-2,4-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "95294608e4845ee74894f9a7afdaf3bc83b1b564",
+  "prompts": {},
+  "sessions": {
+    "s_7a857eff47c400": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18293ebf-e8e1-4dc1-8424-2558c624b323",
+        "model": "unknown"
+      },
+      "human_author": "Vitaly Kuprin <vitas_s@inbox.lv>"
+    }
+  }
+}
