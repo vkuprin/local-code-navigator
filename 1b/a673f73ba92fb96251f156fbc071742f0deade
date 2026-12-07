@@ -1,0 +1,23 @@
+plugins/local-code-navigator/hooks/hooks.json
+  s_7a857eff47c400::t_97471859145cea 13-23
+plugins/local-code-navigator/hooks/serena_line_reminder.py
+  s_7a857eff47c400::t_a5a8d94e9cf130 1-32
+tests/hook_contract.py
+  s_7a857eff47c400::t_0411e874cb5b92 79-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1ba673f73ba92fb96251f156fbc071742f0deade",
+  "prompts": {},
+  "sessions": {
+    "s_7a857eff47c400": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18293ebf-e8e1-4dc1-8424-2558c624b323",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vitaly Kuprin <vitas_s@inbox.lv>"
+    }
+  }
+}
