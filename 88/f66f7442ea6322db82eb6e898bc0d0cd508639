@@ -1,0 +1,23 @@
+bench/chart_social.py
+  s_7a857eff47c400::t_a36e9118f35a02 1-73
+docs/social-dark.svg
+  s_7a857eff47c400::t_cdf015776224e8 1-28
+docs/social-light.svg
+  s_7a857eff47c400::t_41272268df92c8 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "88f66f7442ea6322db82eb6e898bc0d0cd508639",
+  "prompts": {},
+  "sessions": {
+    "s_7a857eff47c400": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18293ebf-e8e1-4dc1-8424-2558c624b323",
+        "model": "unknown"
+      },
+      "human_author": "Vitaly Kuprin <vitas_s@inbox.lv>"
+    }
+  }
+}
