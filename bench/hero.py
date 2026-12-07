@@ -35,7 +35,7 @@ def render(theme: dict) -> str:
     out.append(f'<text x="{W / 2}" y="246" font-size="17" fill="{c["ink"]}" text-anchor="middle">'
                "Which one helps a coding agent find the right code? Measured, run by run.</text>")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-            f'role="img" aria-label="grep vs Serena vs Semble">\n{defs(c)}\n' + "\n".join(out) + "\n</svg>\n")
+            f'role="img" aria-label="grep vs Serena vs Semble">\n{defs(c, large=True)}\n' + "\n".join(out) + "\n</svg>\n")
 
 
 def main() -> None:

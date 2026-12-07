@@ -3,8 +3,9 @@
 ## Unreleased
 
 - Restyle the charts and add a README banner in the look of vkuprin.com: dark keep and
-  parchment, gold, Cinzel and EB Garamond (OFL, subset and embedded, `docs/fonts/`), and three
-  shield icons for grep, Serena and Semble. Shared look in `bench/style.py`, rows in
+  parchment, gold, Cinzel and EB Garamond (OFL, subset and embedded, `docs/fonts/`), the
+  official Serena and Semble logos (resized copies with their sources and licenses in
+  `docs/logos/NOTICE.md`), and a shield with a magnifying glass for grep, which has no logo. Shared look in `bench/style.py`, rows in
   `bench/chart_table.py`, banner from `bench/hero.py`. Series colours are heraldic or, azure
   and gules, checked for colour-blind separation.
 - Rename the repository to `grep-vs-serena-vs-semble`: it is mostly the benchmark now. The

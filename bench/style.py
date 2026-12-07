@@ -1,5 +1,5 @@
 """Shared look for the charts and the README banner: the palette, fonts and ornaments of
-vkuprin.com (dark keep and parchment), plus three heraldic shield icons.
+vkuprin.com (dark keep and parchment), the grep shield, and the official Serena and Semble logos.
 
 Colors: the series hues are heraldic tinctures, or (gold), azure and gules, checked with
 the dataviz skill's validate_palette.js, all pairs, on these surfaces: worst colour-blind
@@ -16,6 +16,7 @@ import base64
 from pathlib import Path
 
 FONTS = Path(__file__).resolve().parent.parent / "docs" / "fonts"
+LOGOS = Path(__file__).resolve().parent.parent / "docs" / "logos"
 
 THEMES = {
     "dark": {
@@ -44,8 +45,11 @@ def _font(name: str, file: str) -> str:
             f"src:url(data:font/woff2;base64,{data}) format('woff2');}}")
 
 
-def defs(theme: dict) -> str:
-    """<defs> with fonts, text classes, the parchment texture and the shield icons."""
+def defs(theme: dict, large: bool = False) -> str:
+    """<defs> with fonts, text classes, the parchment texture and the icons.
+
+    `large` embeds the 256 px logos (the banner) instead of the 96 px ones (the charts).
+    """
     css = (_font("LCN Cinzel", "cinzel-subset.woff2") + _font("LCN Garamond", "eb-garamond-subset.woff2")
            + f"text{{font-family:{BODY};font-variant-numeric:lining-nums tabular-nums;}}"
            + f".display{{font-family:{DISPLAY};letter-spacing:0.02em;}}")
@@ -54,31 +58,27 @@ def defs(theme: dict) -> str:
         texture = ('<filter id="parchment" x="0" y="0" width="100%" height="100%">'
                    '<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>'
                    '<feColorMatrix values="0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .12 0 0 0 .1 0"/></filter>')
-    return f"<defs><style>{css}</style>{texture}{icon_symbols(theme)}</defs>"
+    return f"<defs><style>{css}</style>{texture}{icon_symbols(theme, large)}</defs>"
 
 
 SHIELD = "M2 2 H22 V12 C22 19.5 16.5 24.5 12 26.5 C7.5 24.5 2 19.5 2 12 Z"
-GLYPHS = {
-    # grep: a magnifying glass
-    "grep": ('<circle cx="10.6" cy="11" r="4.4" fill="none" stroke-width="1.8"/>'
-             '<line x1="13.8" y1="14.3" x2="17.6" y2="18.2" stroke-width="2.2" stroke-linecap="round"/>'),
-    # Serena: linked symbol nodes
-    "serena": ('<line x1="8" y1="9" x2="16" y2="9" stroke-width="1.4"/>'
-               '<line x1="8" y1="9" x2="12" y2="17" stroke-width="1.4"/>'
-               '<line x1="16" y1="9" x2="12" y2="17" stroke-width="1.4"/>'
-               '<circle cx="8" cy="9" r="2.2"/><circle cx="16" cy="9" r="2.2"/><circle cx="12" cy="17" r="2.2"/>'),
-    # Semble: a compass star, search by meaning
-    "semble": '<path d="M12 4.5 L13.6 10.4 L19.5 12 L13.6 13.6 L12 19.5 L10.4 13.6 L4.5 12 L10.4 10.4 Z"/>'
-              '<circle cx="12" cy="12" r="1.3" fill-opacity="0"/>',
-}
+# grep has no official logo, so it gets a shield with a magnifying glass drawn here.
+GREP_GLYPH = ('<circle cx="10.6" cy="11" r="4.4" fill="none" stroke-width="1.8"/>'
+              '<line x1="13.8" y1="14.3" x2="17.6" y2="18.2" stroke-width="2.2" stroke-linecap="round"/>')
+# Serena and Semble use their official logos, resized copies in docs/logos (see NOTICE.md).
+LOGO_FILES = {"serena": "serena-icon-{size}.png", "semble": "semble-logo-{size}.png"}
 
 
-def icon_symbols(theme: dict) -> str:
-    out = []
-    for key, glyph in GLYPHS.items():
+def icon_symbols(theme: dict, large: bool = False) -> str:
+    size = 256 if large else 96
+    out = [f'<symbol id="icon-grep" viewBox="0 0 24 28">'
+           f'<path d="{SHIELD}" fill="{theme["surface2"]}" stroke="{theme["rule"]}" stroke-width="1.3"/>'
+           f'<g fill="{theme["accent_text"]}" stroke="{theme["accent_text"]}">{GREP_GLYPH}</g></symbol>']
+    for key, pattern in LOGO_FILES.items():
+        data = base64.b64encode((LOGOS / pattern.format(size=size)).read_bytes()).decode()
         out.append(f'<symbol id="icon-{key}" viewBox="0 0 24 28">'
-                   f'<path d="{SHIELD}" fill="{theme["surface2"]}" stroke="{theme["rule"]}" stroke-width="1.3"/>'
-                   f'<g fill="{theme["accent_text"]}" stroke="{theme["accent_text"]}">{glyph}</g></symbol>')
+                   f'<image href="data:image/png;base64,{data}" x="0" y="2" width="24" height="24" '
+                   f'preserveAspectRatio="xMidYMid meet"/></symbol>')
     return "".join(out)
 
 
