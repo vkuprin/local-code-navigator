@@ -1,0 +1,37 @@
+CHANGELOG.md
+  s_7a857eff47c400::t_0347dfa695a25d 6-8
+bench/hero.py
+  s_7a857eff47c400::t_03231286570149 38
+bench/style.py
+  s_7a857eff47c400::t_9a4ce10b8cd72d 2,19,48-52,61,65-78,80-81
+docs/hero-dark.svg
+  s_7a857eff47c400::t_1af126bd843142 2
+docs/hero-light.svg
+  s_7a857eff47c400::t_17dbef8b756673 2
+docs/logos/NOTICE.md
+  s_7a857eff47c400::t_be8dcb064a9ec6 1-11
+docs/nav-dark.svg
+  s_7a857eff47c400::t_254d2dfe368c12 4
+docs/nav-light.svg
+  s_7a857eff47c400::t_2ce98852f2c0ae 4
+docs/ts-dark.svg
+  s_7a857eff47c400::t_d499a64579fe8e 4
+docs/ts-light.svg
+  s_7a857eff47c400::t_40c39edcd9dea6 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c47c2e284fe26dab1dfaaa6890ba42545167cc6c",
+  "prompts": {},
+  "sessions": {
+    "s_7a857eff47c400": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "18293ebf-e8e1-4dc1-8424-2558c624b323",
+        "model": "unknown"
+      },
+      "human_author": "Vitaly Kuprin <vitas_s@inbox.lv>"
+    }
+  }
+}
