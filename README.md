@@ -86,8 +86,8 @@ grep (with the fix) 43, Semble without grep 22, my plugin with free choice 44. G
 at the ceiling. The one difference: with free choice, haiku called the tools in 17 of 45 runs,
 where sonnet called them in 1, and its Serena answers had exact lines in 13 of 13.
 
-The questions were written with the help of AI agents, and checked against the compiler,
-the corpus and with scripts. Full transcripts of every run on the public codebases:
+The questions were written with the help of AI agents, checked against the compiler, the
+corpus and with scripts, and reviewed by me, with every expected answer and 15 transcripts read. Full transcripts of every run on the public codebases:
 [navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/grep-vs-serena-vs-semble/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).
 Full protocol, results, intervals and limits: [BENCHMARKS.md](BENCHMARKS.md).
 

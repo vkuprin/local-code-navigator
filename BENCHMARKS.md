@@ -64,8 +64,9 @@ This measurement was refined in public view, and every step is in the history:
 6. Eager schemas: is deferred tool loading the reason? No.
 7. The fix above, with a held-out set.
 
-The questions were written with the help of AI agents and checked against the code by the
-TypeScript compiler, `bench/check_*_cases.py` and the closed-book filter. Full transcripts of
+The questions were written with the help of AI agents, checked against the code by the
+TypeScript compiler, `bench/check_*_cases.py` and the closed-book filter, and reviewed by me:
+all 33 expected answers and 15 transcripts, with no disagreement. Full transcripts of
 every run on Saleor and Outline:
 [navigation-traces-2026-12.tar.gz](https://github.com/vkuprin/grep-vs-serena-vs-semble/releases/download/v2.1.0/navigation-traces-2026-12.tar.gz).
 
