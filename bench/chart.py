@@ -13,6 +13,8 @@ import json
 from html import escape
 from pathlib import Path
 
+from style import THEMES, defs, frame, title_rule
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs"
 
@@ -24,17 +26,7 @@ LEGEND = {
     "baseline": "no MCP servers: Claude Code's own tools only",
 }
 
-# Validated with the dataviz skill's validate_palette.js: first three categorical
-# slots, all-pairs, both modes. Light-mode orange and aqua sit under 3:1 on white, so
-# every bar carries a visible label.
-THEMES = {
-    "light": {"surface": "#ffffff", "ink": "#191919", "ink2": "#666666", "grid": "#e7e7e7",
-              "axis": "#c2c2c2", "border": "rgba(11,11,11,0.10)",
-              "series": {"plugin": "#257de0", "stock": "#f47230", "baseline": "#00b894"}},
-    "dark": {"surface": "#191919", "ink": "#efefef", "ink2": "#9c9c9c", "grid": "#303030",
-             "axis": "#474747", "border": "rgba(255,255,255,0.10)",
-             "series": {"plugin": "#338ced", "stock": "#e76624", "baseline": "#00a888"}},
-}
+# Palette, fonts and frame: bench/style.py (heraldic or, azure, gules; validated there).
 
 
 def load() -> dict:
@@ -79,15 +71,14 @@ def render(data: dict, theme: dict) -> str:
     bh, step = 22, 34
     c = theme
     out: list[str] = []
-    t = lambda x, y, s, size=13, fill=None, weight=400, anchor="start": out.append(  # noqa: E731
+    t = lambda x, y, s, size=13, fill=None, weight=400, anchor="start", cls="": out.append(  # noqa: E731
         f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill or c["ink"]}" '
-        f'text-anchor="{anchor}">{escape(s)}</text>')
+        f'text-anchor="{anchor}"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>{escape(s)}</text>')
 
-    out.append(f'<rect x="0.5" y="0.5" width="{W - 1}" height="__H__" rx="12" fill="{c["surface"]}" '
-               f'stroke="{c["border"]}"/>')
+    out.append("__FRAME__")
     aug, dec = data["aug"], data["dec"]
     t(32, 44, f"Same plugin, same questions: {aug['plugin']['ratio']:.1f}x the input tokens in August, "
-              f"{dec['plugin']['ratio']:.2f}x in December", size=18, weight=600)
+              f"{dec['plugin']['ratio']:.2f}x in December", size=19, weight=600, cls="display")
     t(32, 68, "Mean input tokens per run. 6 code-navigation questions x 3 runs = 18 runs per bar, "
               "on the same real Python codebase (about 330 files).", size=13, fill=c["ink2"])
 
@@ -159,12 +150,11 @@ def render(data: dict, theme: dict) -> str:
         t(32, fy, line, size=12, fill=c["ink2"])
         fy += 18
     H = int(fy + 10)
-    out[0] = out[0].replace('height="__H__"', f'height="{H - 1}"')
+    out[0] = frame(W, H, theme) + title_rule(32, W - 32, 80, theme)
 
     body = "\n".join(out)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-            f'role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, '
-            f'&quot;Segoe UI&quot;, Helvetica, Arial, sans-serif">\n'
+            f'role="img" aria-labelledby="title desc">\n{defs(theme)}\n'
             f'<title id="title">Input tokens per run, August vs December</title>\n'
             f'<desc id="desc">August: my plugin {aug["plugin"]["mean"]:,.0f}, Serena defaults '
             f'{aug["stock"]["mean"]:,.0f}, no MCP {aug["baseline"]["mean"]:,.0f}. December: my plugin '

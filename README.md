@@ -1,5 +1,10 @@
 # grep vs Serena vs Semble
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.svg">
+  <img alt="grep vs Serena vs Semble: which one helps a coding agent find the right code?" src="docs/hero-light.svg">
+</picture>
+
 Does a coding agent find the right code better with plain grep, with
 [Serena](https://github.com/oraios/serena) (symbols and references), with
 [Semble](https://github.com/MinishLab/semble) (search by meaning), or with both? This repo
